@@ -4,31 +4,36 @@
     "source": "notes/inside-dflash.md",
     "title": "Inside DFlash",
     "topic": "Inference",
-    "date": "2026-11-23"
+    "date": "2026-11-23",
+    "thumbnail": "assets/notes/inside-dflash/inside-dflash-7.png"
   },
   {
     "slug": "llm-inference",
     "source": "notes/llm-inference-intro-p1.md",
     "title": "Introduction to LLM Inference Part 1",
-    "topic": "Inference"
+    "topic": "Inference",
+    "thumbnail": "assets/notes/llm-inference-intro-p1/llm-inference-intro-p1-2.png"
   },
   {
     "slug": "mla",
     "source": "notes/transformer/mla.md",
     "title": "MLA (Multi-Head Latent Attention) Explained",
-    "topic": "Attention"
+    "topic": "Attention",
+    "thumbnail": "assets/notes/mla/mla-1.png"
   },
   {
     "slug": "vllm-multiprocess",
     "source": "notes/how-mp-serving-works-in-vllm.md",
     "title": "How Multiprocess Serving Works in vLLM",
-    "topic": "Inference"
+    "topic": "Inference",
+    "thumbnail": "assets/notes/how-mp-serving-works-in-vllm/how-mp-serving-works-in-vllm-00-process-overview.png"
   },
   {
     "slug": "pagedattention",
     "source": "notes/pagedattention.md",
     "title": "PagedAttention paper review",
-    "topic": "Inference"
+    "topic": "Inference",
+    "thumbnail": "assets/notes/pagedattention/pagedattention_2.png"
   },
   {
     "slug": "softmax",
@@ -46,18 +51,52 @@
     "slug": "tensor-parallelism",
     "source": "notes/distributed/tp.md",
     "title": "Tensor Parallelism",
-    "topic": "Distributed"
+    "topic": "Distributed",
+    "thumbnail": "assets/notes/tp/tp-3.png"
   },
   {
     "slug": "orca",
     "source": "notes/orca.md",
     "title": "ORCA paper review",
-    "topic": "Inference"
+    "topic": "Inference",
+    "thumbnail": "assets/notes/orca/orca_1.png"
   },
   {
     "slug": "speculative-decoding",
     "source": "notes/speculative-decoding-rejection-sampling.md",
     "title": "Rejection Sampling in Speculative Decoding",
     "topic": "Inference"
+  },
+  {
+    "source": "notes/accelerators/gpu-memory-hierarchy.md",
+    "thumbnail": "assets/notes/gpu-memory-hierarchy/gpu-memory-hierarchy-1.png"
+  },
+  {
+    "source": "notes/inference-engine/inside-nano-vllm-v1.md",
+    "thumbnail": "assets/notes/inside-nano-vllm-v1/inside-nano-vllm-v1-2.png"
+  },
+  {
+    "source": "notes/accelerators/cuda-intro.md",
+    "thumbnail": "assets/notes/cuda-intro/cuda-intro-2.png"
+  },
+  {
+    "source": "notes/inference-engine/inside-nano-vllm.md",
+    "thumbnail": "assets/notes/inside-nano-vllm/inside-nano-vllm-2.png"
+  },
+  {
+    "source": "notes/distributed/pp.md",
+    "thumbnail": "assets/notes/sarathi-serve/sarathi-serve-06-pipeline-parallelism-overview.png"
+  },
+  {
+    "source": "notes/accelerating-diffusion-inference-via-caching.md",
+    "thumbnail": "assets/notes/accelerating-diffusion-inference-via-caching/accelerating-diffusion-inference-via-caching-4.png"
+  },
+  {
+    "source": "notes/sarathi-serve.md",
+    "thumbnail": "assets/notes/sarathi-serve/sarathi-serve-20-token-budget-bounded-latency.png"
+  },
+  {
+    "source": "notes/tinyorca.md",
+    "thumbnail": "assets/notes/tinyorca/iteration-level-scheduling-timeline.png"
   }
 ]
