@@ -43,6 +43,8 @@ jobs:
         working-directory: blog
       - run: npm run build
         working-directory: blog
+        env:
+          GOATCOUNTER_SITE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.GOATCOUNTER_SITE || '' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: blog/dist
