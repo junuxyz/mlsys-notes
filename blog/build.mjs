@@ -239,10 +239,8 @@ export async function createSite({ dev = false } = {}) {
   const dateLabel = post => new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(post.date.slice(0, 10)));
   const entries = listed.map(p => `<a class="home-post" href="${p.slug}.html"><span class="home-title">${escape(p.title)}</span>${p.topic ? `<span class="chip" style="${chipStyle(p.topic)}">${escape(p.topic)}</span>` : '<span></span>'}${p.date ? `<time datetime="${escape(p.date.slice(0, 10))}" title="${dateLabel(p)}">${shortDate(p)}</time>` : ''}</a>`).join('');
   pages.set('index.html', () => shell(site.title, readmeIntro.replace(/\n+/g, ' '), `<div class="home"><div class="home-intro">${introHTML}</div><nav class="home-list" aria-label="Posts">${entries}</nav></div>`));
-  // Old addresses forward to the new ones: a post's "aliases" in posts.json, and archive.html, now the home page.
-  const redirect = to => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><link rel="icon" type="image/png" sizes="64x64" href="theme/favicon.png"><title>Redirecting</title><meta http-equiv="refresh" content="0; url=${to}"><link rel="canonical" href="${to}"><meta name="robots" content="noindex"></head><body><a href="${to}">This page has moved</a></body></html>`;
-  for (const post of listed) for (const alias of post.aliases || []) pages.set(`${alias}.html`, () => redirect(`${post.slug}.html`));
-  pages.set('archive.html', () => redirect('index.html'));
+  // The home page lists every post; archive.html only forwards old links there.
+  pages.set('archive.html', () => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><link rel="icon" type="image/png" sizes="64x64" href="theme/favicon.png"><title>Redirecting</title><meta http-equiv="refresh" content="0; url=index.html"><link rel="canonical" href="index.html"><meta name="robots" content="noindex"></head><body><a href="index.html">All posts are on the home page</a></body></html>`);
   pages.set('about.html', () => shell('About', readmeIntro.replace(/\n+/g, ' '), `<article class="post"><header class="post-header"><h1 class="post-title">${escape(site.title)}</h1></header><div class="post-content">${aboutHTML}</div></article>`));
   return { pages, posts, markdownBySource, assetCopies, figureCopies, missing };
 }
