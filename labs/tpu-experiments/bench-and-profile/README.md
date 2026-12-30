@@ -54,7 +54,7 @@ To customize the sweep, edit `WORKLOADS`, `CONCURRENCIES` or `MIN_RATIO` in [gen
 
 ## Additional Resources
 
-- [Startup log](results/startup-max-seqs-128.log) (`--max-num-seqs 128`)
+- [Full startup log](results/startup-max-seqs-128.log) (`--max-num-seqs 128`, all 8 workers, identifying details masked)
 - [Sweep startup log](results/ironwood-sweep/result.log#L1-L38) (`--max-num-seqs 512`)
 - [Benchmark log](results/ironwood-sweep/result.log) (all 30 runs)
 - [Raw benchmark results](results/ironwood-sweep/) (JSON per run)
