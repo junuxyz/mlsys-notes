@@ -1,6 +1,7 @@
 [
   {
-    "slug": "vllm-tpu-benchmarking",
+    "slug": "vllm-torchtpu-benchmarking",
+    "aliases": ["vllm-tpu-benchmarking"],
     "source": "notes/vllm-torchtpu-benchmark.md",
     "title": "A Friendly Guide to Benchmarking LLM Inference on TPUs",
     "topic": "Inference",

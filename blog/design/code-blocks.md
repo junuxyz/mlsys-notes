@@ -51,7 +51,7 @@ A flag with a dotted underline has an explanation. Pointing at it, tapping it or
 The explanations live in one JSON file per tool in `blog/flags/`. A post opts in through `blog/posts.json`.
 
 ```json
-"slug": "vllm-tpu-benchmarking",
+"slug": "vllm-torchtpu-benchmarking",
 "flags": "flags/vllm-torchtpu.json"
 ```
 

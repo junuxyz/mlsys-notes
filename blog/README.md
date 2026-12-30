@@ -19,7 +19,7 @@ Every push to `main` that touches the notes, the blog or the README runs `.githu
 
 1. Write a nonempty `.md` file under `notes/`. The dev server shows it, labeled **Unpublished**.
 2. Link it from the repository README. Only linked notes are in the build.
-3. Add an entry to `posts.json` to choose its URL, title, topic, `date` or `thumbnail` (the picture in link previews), or to use figures and flag cards. `"unpublished": true` keeps a linked note out.
+3. Add an entry to `posts.json` to choose its URL, title, topic, `date` or `thumbnail` (the picture in link previews), or to use figures and flag cards. `"unpublished": true` keeps a linked note out. After changing a `slug`, list the old one in `"aliases"` so its address forwards to the new one.
 
 Posts are listed newest first. Without a `date`, the date is the commit that added the note, so the build needs the full Git history. The home page introduction and the About page come from the repository README. `site.json` holds the site title and addresses. The Actions variable `GOATCOUNTER_SITE` turns on visit counts.
 
