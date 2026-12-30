@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requests replayed from a trace</title>
+<link rel="stylesheet" href="kit/folio.css">
+</head>
+<body>
+<script type="module">
+import { rows, BASE, tint } from './kit/rows.js';
+
+// 9 seconds of conversation_trace.jsonl in kvcache-ai/Mooncake (FAST25-release/traces), from 9 s in. A line is a request and its
+// length is tokens, pale input then strong output. The trace records arrivals in 3 second steps, so a block is one
+// timestamp. [input, output] in file order. bench-random draws the same kind of line with nothing recorded in it.
+const TRACE = [
+  [[10355, 584], [1477, 615], [15366, 344], [3806, 309], [8772, 1], [26156, 238], [16635, 449], [2293, 31], [1110, 240]],
+  [[3628, 555], [2038, 524], [1902, 587], [14041, 227], [12095, 239], [1066, 324], [9615, 203], [19976, 105]],
+  [[6525, 481], [898, 324], [5391, 361], [23631, 362], [38383, 589], [7543, 415], [8974, 219], [24246, 587], [15761, 417], [27701, 459], [11041, 98], [4836, 24], [2350, 355], [934, 421], [14081, 522]],
+];
+const LONGEST = 38383 + 589;
+
+rows({
+  lab: 130,
+  aria: '32 requests from 9 seconds of the Mooncake trace. 9 arrive at 0 s, 8 at 3 s and 15 at 6 s. Each line is one request and its length is tokens. Prompts run from 898 to 38,383 tokens and replies are much shorter.',
+  draw(p, W) {
+    const { x0, narrow } = p, pitch = narrow ? 5 : 5.5, bar = pitch - 1.5, k = (W - x0 - 1.5) / LONGEST;
+    let y = narrow ? 18 : 0;
+    TRACE.forEach((g, s) => {
+      const h = g.length * pitch;
+      p.name(narrow ? y - 7 : y + h / 2, `${s * 3} s`, `${g.length} requests arrive`);
+      g.forEach(([a, b], i) => {
+        p.rect(x0, y + i * pitch, a * k - .75, bar, tint(BASE, 42), { rx: 1.2 });
+        p.rect(x0 + a * k + .75, y + i * pitch, Math.max(1.5, b * k), bar, tint(BASE, 90), { rx: 1 });
+      });
+      y += h + (narrow ? 32 : 18);
+    });
+    // the key sits in the empty top right corner
+    let kx = W;
+    for (const [says, tone] of [['output tokens', 90], ['input tokens', 42]]) {
+      const t = p.text('quiet', kx, 11, narrow ? says.split(' ')[0] : says, 'end'); kx -= t.getComputedTextLength() + 15;
+      p.rect(kx, 5, 10, 4, tint(BASE, tone), { rx: 1.2 }); kx -= 14;
+    }
+    return y - (narrow ? 32 : 18) + 2;
+  },
+});
+</script>
+</body>
+</html>

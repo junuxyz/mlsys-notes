@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TTFT, ITL, TPOT and E2E on one request</title>
+<link rel="stylesheet" href="kit/folio.css">
+</head>
+<body>
+<script type="module">
+import { rows, BASE, PAIR, COST, CONTEXT, tint } from './kit/rows.js';
+
+// A made-up request with round numbers that can be checked by eye: 40 ms to the first token, then seven gaps that
+// average (6 x 10 + 31) / 7 = 13 ms, so 40 + 91 = 131 ms end to end. The one long gap is what sets ITL and TPOT apart.
+const FIRST = 40, GAPS = [10, 10, 10, 31, 10, 10, 10], AT = GAPS.reduce((a, g) => [...a, a.at(-1) + g], [FIRST]), END = AT.at(-1);
+const ASK = 'What are TPUs?', SAY = ['TPUs', 'are', 'chips', 'built', 'to', 'run', 'big', 'models'], MEAN = (END - FIRST) / GAPS.length;
+
+rows({
+  lab: 160,
+  aria: `Four latencies lined up under one example request. The first of eight tokens arrives after ${FIRST} ms, which is TTFT. ITL is each of the seven gaps after it: six of 10 ms and one of 31 ms. TPOT is their average, ${MEAN} ms. E2E is the whole ${END} ms from the request to the last token.`,
+  draw(p, W) {
+    const { x0, narrow } = p, bh = 32, step = bh + (narrow ? 32 : 16), right = narrow ? 1 : 20, x = t => x0 + 1 + t / END * (W - x0 - 1 - right);
+    const top = narrow ? 62 : 58, y = i => top + i * step, mid = i => narrow ? y(i) - 8 : y(i) + bh / 2;
+    const bar = (a, b, i, c, k, says, strong) => {
+      p.rect(x(a) + 1.5, y(i), x(b) - x(a) - 3, bh, tint(c, k), { rx: 5 });
+      p.text(strong ? 'num' : '', (x(a) + x(b)) / 2, y(i) + bh / 2 + 4.5, says, 'middle');
+    };
+
+    // the request itself: a question, then its tokens at the moment each one arrives
+    if (!narrow) for (const t of [0, FIRST, END]) p.line('rule', x(t), 40, x(t), y(3) + bh);
+    if (narrow) {
+      p.text('name', 0, 11, ASK); p.text('quiet', x(FIRST) - 1, 11, 'first token'); p.text('quiet', W, 11, 'last token', 'end');
+    } else {
+      p.name(24, 'One request', 'as its tokens arrive');
+      p.text('name', x(0) - 1, 17, ASK);
+      SAY.forEach((w, i) => p.text('name', x(AT[i]), 17, w, 'middle'));
+    }
+    const ty = narrow ? 19 : 26;
+    p.rect(x(0) - 1, ty, 2, 14, CONTEXT, { rx: 1 });
+    for (const t of AT) p.rect(x(t) - 1.25, ty, 2.5, 14, BASE, { rx: 1.25 });
+
+    p.name(mid(0), 'TTFT', 'time to first token'); bar(0, FIRST, 0, COST, 45, `${FIRST} ms`, true);
+    p.name(mid(1), 'ITL', 'each gap between tokens'); GAPS.forEach((g, i) => bar(AT[i], AT[i + 1], 1, BASE, g > 10 ? 66 : 30, g > 10 ? `${g} ms` : String(g), g > 10));
+    p.name(mid(2), 'TPOT', 'average of those gaps'); GAPS.forEach((_, i) => bar(FIRST + i * MEAN, FIRST + (i + 1) * MEAN, 2, PAIR, 38, String(MEAN)));
+    p.name(mid(3), 'E2E', 'request to last token'); bar(0, END, 3, CONTEXT, 22, `${END} ms`, true);
+    return y(3) + bh + 3;
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITL against TPOT</title>
+<link rel="stylesheet" href="kit/folio.css">
+</head>
+<body>
+<script type="module">
+import { rows, BASE, PAIR, CONTEXT, tint } from './kit/rows.js';
+import { fmt, clamp } from './kit/folio.js';
+
+// The reply worked through in the text: 11 tokens, nine gaps of 7 ms and one of 92 ms. An outline is one sample.
+const SHORT = 7, LONG = 92, AT = 4, N = 10, FULL = SHORT * (N - 1) + LONG;
+// Moving inside the long pause pulls its end to the pointer. One ITL sample changes, and TPOT spreads it over all ten.
+let geo = null;
+
+const fig = rows({
+  lab: 130,
+  aria: 'One reply of 11 tokens over 155 ms. ITL records ten samples: nine gaps of 7 ms and one of 92 ms. TPOT records one sample, the average gap of 15.5 ms.',
+  draw(p, W, st) {
+    const { x0, narrow } = p, bh = 26, pad = 4, w = W - x0 - 2, x = t => x0 + 1 + t / FULL * w;
+    const gaps = Array.from({ length: N }, (_, i) => i === AT ? st?.pause ?? LONG : SHORT), at = [0];
+    for (const g of gaps) at.push(at.at(-1) + g);
+    const total = at.at(-1), mean = total / N;
+    let y = narrow ? 20 : 0;
+
+    p.name(narrow ? y - 8 : y + 11, 'Reply');
+    const ticks = p.group('ticks');
+    at.forEach(t => p.rect(x(t) - 1, y, 2, 22, CONTEXT, { rx: 1 }, ticks));
+
+    y += 22 + (narrow ? 38 : 22);
+    geo = { from: x(AT * SHORT), to: x(AT * SHORT + LONG), k: w / FULL, top: y - 6, bottom: y + bh + 2 * pad + 6 };
+    p.name(narrow ? y - 8 : y + pad + bh / 2, 'ITL', '10 samples');
+    const own = p.group('own');
+    gaps.forEach((g, i) => {
+      const a = x(at[i]), gw = x(at[i + 1]) - a, big = i === AT, wide = gw > 46, in_ = narrow ? 3 : 5;
+      p.box(a + 1.5, y, gw - 3, bh + 2 * pad, { rx: Math.min(8, gw / 4) }, own);
+      p.rect(a + in_, y + pad, gw - 2 * in_, bh, tint(BASE, big ? 62 : 30), { rx: Math.min(5, gw / 6) }, own);
+      p.text(big ? 'num' : '', a + gw / 2, y + pad + bh / 2 + 4, gw > 22 || !narrow ? (big && wide ? `${g} ms` : String(g)) : '', 'middle', own);
+    });
+
+    y += bh + 2 * pad + (narrow ? 38 : 20);
+    p.name(narrow ? y - 8 : y + pad + bh / 2, 'TPOT', '1 sample');
+    const one = p.group('one'), tw = x(total) - x(0), cw = (tw - 8) / N, fits = cw > (mean < 10 ? 21 : 27);
+    p.box(x(0) + 1.5, y, tw - 3, bh + 2 * pad, {}, one);
+    for (let i = 0; i < N; i++) {
+      p.rect(x(0) + 4 + i * cw + 1, y + pad, cw - 2, bh, tint(PAIR, 32), { rx: Math.min(5, cw / 5) }, one);
+      p.text('', x(0) + 4 + (i + .5) * cw, y + pad + bh / 2 + 4, fits ? fmt(mean, 1) : '', 'middle', one);
+    }
+    if (!fits) p.text('num', x(total) + 8, y + pad + bh / 2 + 4.5, `${fmt(mean, 1)} ms`);   // cells too narrow for a number each
+    return y + bh + 2 * pad + 3;
+  },
+});
+fig.react((px, py) => {
+  const on = geo && py >= geo.top && py < geo.bottom && px > geo.from && px <= geo.to;
+  fig.svg.style.cursor = on ? 'ew-resize' : 'default';
+  return on ? { pause: clamp(Math.round((px - geo.from) / geo.k), SHORT, LONG) } : null;
+});
+</script>
+</body>
+</html>

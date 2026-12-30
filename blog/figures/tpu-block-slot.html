@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why the block size is 384</title>
+<link rel="stylesheet" href="kit/folio.css">
+</head>
+<body>
+<script type="module">
+import { rows, BASE, COST, CONTEXT, tint } from './kit/rows.js';
+
+// Every hairline stands for two tokens of a KV block, and one token takes 1 KiB on worker 0 (512 bytes of FP8 data plus
+// 512 of layout padding). The GDN state is one object of 278,528 bytes, so it is a solid bar on the same scale.
+const ASKED = 256, STATE = 278528 / 1024, KERNEL = 128, USED = Math.ceil(STATE / KERNEL) * KERNEL;
+
+rows({
+  lab: 122,
+  aria: 'On one scale of 1 KiB per token: the requested block holds 256 tokens in 256 KiB. The GDN state needs 272 KiB, 16 KiB more. Three 128-token kernel blocks give 384 tokens, the smallest block that fits it, with 112 KiB spare.',
+  draw(p, W) {
+    const { x0, narrow } = p, bh = 24, gap = narrow ? 48 : 30, k = (W - x0 - 78) / USED, x = t => x0 + t * k;
+    // one hairline per two tokens, the finest a phone or laptop screen draws evenly
+    const tokens = (a, b, y, inset, g) => { const m = (x(b) - x(a) - 2 * inset) / (b - a); for (let t = 0; t < b - a; t += 2) p.rect(x(a) + inset + (t + .3) * m, y, 1.4 * m, bh, tint(BASE, 88), {}, g); };
+    let y = narrow ? 20 : 2;
+    const row = name => p.name(narrow ? y - 8 : y + bh / 2, name);
+
+    row('Requested block');
+    tokens(0, ASKED, y, 0, p.group('asked'));
+    p.text('num', x(ASKED) + 9, y + bh / 2 + 4.5, '256 KiB');
+
+    y += bh + gap - (narrow ? 0 : 6);
+    row('GDN state');
+    p.rect(x(0), y, x(ASKED) - x(0), bh, tint(CONTEXT, 26), { 'data-k': 'held' });
+    p.rect(x(ASKED), y, x(STATE) - x(ASKED), bh, tint(COST, 92), { 'data-k': 'over' });
+    p.text('num', x(STATE) + 9, y + bh / 2 + 4.5, '272 KiB');
+    const yState = y + bh;
+
+    y += bh + gap + (narrow ? 4 : 6);
+    row('Block used');
+    for (let b = 0; b < USED; b += KERNEL) {
+      const g = p.group('kernel' + b);
+      p.box(x(b) + 1, y - 5, KERNEL * k - 2, bh + 27, {}, g);
+      tokens(b, b + KERNEL, y, 6, g);
+      p.text('quiet', x(b + KERNEL / 2), y + bh + 15, narrow ? '128' : '128 tokens', 'middle', g);
+    }
+    p.text('num', x(USED) + 9, y + bh / 2 + 1, `${USED} KiB`);
+    p.text('', x(USED) + 9, y + bh / 2 + 16, `${USED - STATE} spare`);
+    // where the state ends, carried down to the block that has to hold it
+    p.rect(x(STATE) - .6, yState, 1.2, y + bh - yState, tint(COST, 92), { 'data-k': 'end' });
+    p.text('', x(STATE) - 7, yState + 15, '16 KiB over', 'end');
+    return y + bh + 23;
+  },
+});
+</script>
+</body>
+</html>

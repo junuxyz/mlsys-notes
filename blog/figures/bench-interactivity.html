@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Throughput against speed per user</title>
+<link rel="stylesheet" href="kit/folio.css">
+</head>
+<body>
+<script type="module">
+import { lines } from './kit/lines.js';
+import { fmt } from './kit/folio.js';
+import { DATA } from './kit/bench-data.js';
+
+// Throughput against speed per user, 1000 / median TPOT. One workload at a time: output tokens/s leaves out the input,
+// so 8K1K would look slow next to workloads that carry an eighth of its prompt.
+// The line at 100 is the target the text sets, and the ring is the run with the most throughput that still meets it.
+const TARGET = 100, CS = Object.keys(DATA).map(Number), wide = id => id !== '8k1k';
+const series = id => [{ k: 'run', runs: CS.map(c => ({ c, x: 1000 / DATA[c][id].tpotP50, y: DATA[c][id].Output })) }];
+
+lines({
+  ids: ['1k1k', '1k8k', '8k1k'], home: '8k1k',
+  aria: 'Output throughput against decode speed per user for ten concurrency limits, one workload at a time. As concurrency rises, throughput goes up and speed goes down. For 8K1K, C32 is the highest-throughput run above 100 tokens per second per user, at 110 tokens per second per user and 3,264 tokens per second.',
+  y: { title: 'Output throughput (tokens/s)', max: id => wide(id) ? 18000 : 8000, step: id => wide(id) ? 6000 : 2000, tick: v => v ? v / 1000 + 'K' : '0' },
+  x: { title: 'Speed per user (tokens/s)', max: 200, ticks: [0, 50, 100, 150, 200].map(v => [v, String(v)]), says: q => fmt(q.x) },
+  series,
+  limit: { at: TARGET, says: '100 tokens/s target' },
+  mark: id => series(id)[0].runs.filter(q => q.x >= TARGET).sort((a, b) => b.y - a.y)[0].c,
+  names: (q, narrow) => q.c >= 8 && !(narrow && q.c === 256),
+  say: (s, q) => `C${q.c}  ${fmt(q.y)} tokens/s`,
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random requests of a chosen size</title>
+<link rel="stylesheet" href="kit/folio.css">
+</head>
+<body>
+<script type="module">
+import { rows, BASE, tint } from './kit/rows.js';
+
+// The same kind of line as bench-trace, but every one is alike: the three measures around the block are what you set.
+const C = 16;
+
+rows({
+  lab: 130,
+  aria: '16 identical requests running at once. You set the input length, ISL, the output length, OSL, and how many run at once, the concurrency.',
+  draw(p, W) {
+    const { x0, narrow } = p, pitch = narrow ? 5 : 5.5, bar = pitch - 1.5, h = C * pitch - 1.5, left = x0 + (narrow ? 0 : 14), half = (W - left - 1) / 2, top = narrow ? 48 : 26;
+    // a measure: a hairline with a stop at each end and its name in the middle
+    const span = (a, b, name, sub) => {
+      const y = narrow ? 34 : 9, m = (a + b) / 2, t = p.text('name', 0, 0, name), n = t.getComputedTextLength(); t.remove();
+      const u = p.text('quiet', 0, 0, sub), q = u.getComputedTextLength(); u.remove();
+      const w = n + 6 + q, s = m - w / 2;
+      p.text('name', s, y + 4.5, name); p.text('quiet', s + n + 6, y + 4.5, sub);
+      p.line('edge', a, y, s - 8, y); p.line('edge', s + w + 8, y, b, y);
+      for (const e of [a, b]) p.line('edge', e, y - 4, e, y + 4);
+    };
+    span(left + .5, left + half - 1.5, 'ISL', 'input tokens'); span(left + half + 1.5, W - 1, 'OSL', 'output tokens');
+    p.name(narrow ? 11 : top + h / 2, 'Concurrency', 'requests at once');
+    if (!narrow) { p.line('edge', x0 + .5, top, x0 + .5, top + h); for (const e of [top, top + h]) p.line('edge', x0 - 3.5, e, x0 + 4.5, e); }
+    for (let i = 0; i < C; i++) {
+      p.rect(left, top + i * pitch, half - .75, bar, tint(BASE, 42), { rx: 1.2 });
+      p.rect(left + half + .75, top + i * pitch, half - .75, bar, tint(BASE, 90), { rx: 1.2 });
+    }
+    return top + h + 3;
+  },
+});
+</script>
+</body>
+</html>

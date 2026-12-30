@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How vLLM picks a token bucket</title>
+<link rel="stylesheet" href="kit/folio.css">
+</head>
+<body>
+<script type="module">
+import { rows, BASE, tint } from './kit/rows.js';
+
+// The three decode steps the text walks through, on one scale of 32 positions. An outline is the bucket the step runs in,
+// a blue block is one request's token, and gray is the padding that fills the rest.
+const STEPS = [[17, 32], [16, 16], [1, 16]], MOST = 32;
+
+rows({
+  lab: 138,
+  aria: 'Each step runs in the smallest token bucket that fits. 17 requests use the 32-token bucket with 15 positions of padding. 16 requests fill the 16-token bucket exactly. 1 request uses the 16-token bucket with 15 positions of padding.',
+  draw(p, W) {
+    const { x0, narrow } = p, inset = 5, m = (W - x0 - 2 * inset) / MOST, ch = 28, bh = ch + 2 * inset, gap = narrow ? 44 : 16;
+    let y = narrow ? 24 : 1;
+    STEPS.forEach(([n, b]) => {
+      p.name(narrow ? y - 10 : y + bh / 2, `${n} request${n > 1 ? 's' : ''}`, `${b}-token bucket`);
+      p.box(x0 + .6, y, b * m + 2 * inset - 1.2, bh);
+      for (let i = 0; i < n; i++) p.rect(x0 + inset + i * m + 1, y + inset, m - 2, ch, tint(BASE, 50), { rx: 3 });
+      if (b > n) {
+        const a = x0 + inset + n * m + 1, w = (b - n) * m - 2;
+        p.rect(a, y + inset, w, ch, 'var(--well)', { rx: 3 });
+        p.text('quiet', a + w / 2, y + bh / 2 + 4, `${b - n} padding`, 'middle');
+      }
+      y += bh + gap;
+    });
+    return y - gap + 1;
+  },
+});
+</script>
+</body>
+</html>

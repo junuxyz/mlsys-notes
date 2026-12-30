@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Friendly Guide to Benchmarking LLM Inference on TPUs</title>
+<!-- The post's thumbnail, alive. Tokens stream along Pareto frontiers toward interactivity, and the frontiers themselves are
+     slowly pushed outward: every curve is the same shape scaled by R, so when the outermost one has faded the next has taken
+     its exact place and the motion never has to restart. Illustrative, not measured data.
+     It rests when off screen, when clicked, and for readers who prefer reduced motion. -->
+<link rel="stylesheet" href="kit/folio.css">
+<style>
+  html,body{margin:0;background:transparent;overflow:hidden}
+  .cover{position:relative;width:100%;aspect-ratio:1200/630;container-type:inline-size;overflow:hidden}
+  .cover canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  /* the post's own h1: Figtree 650, -.95px at 38px, line height 1.12 */
+  .cover p{position:absolute;left:0;right:0;top:3.35cqw;margin:0;text-align:center;font:650 7.333cqw/1.12 Figtree,sans-serif;letter-spacing:-.025em;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="cover"><canvas aria-hidden="true"></canvas><p aria-hidden="true">A Friendly Guide to<br>Benchmarking LLM<br>Inference on TPUs</p></div>
+<script type="module">
+const W0 = 1200, H0 = 630, P = 2.15, R = .85, LANES = 15, TH = 38, GAP = 9, TOP = 386, Z = H0 + 58, H = Z - TOP, W = W0 - 34;
+const FLOW = 30, PUSH = 18;                       // px per second on the outer curve, seconds for one curve to take the next one's place
+const box = document.querySelector('.cover'), cv = box.querySelector('canvas'), g = cv.getContext('2d');
+
+// ---- color: the eight device hues, mixed in OKLab. A color belongs to a place on the curve, so tokens change hue as they travel
+const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, gam = v => Math.round(255 * Math.min(1, Math.max(0, v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055)));
+const toLab = ([r, b, c]) => { r = lin(r); b = lin(b); c = lin(c); const l = Math.cbrt(.4122214708 * r + .5363325363 * b + .0514459929 * c), m = Math.cbrt(.2119034982 * r + .6806995451 * b + .1073969566 * c), n = Math.cbrt(.0883024619 * r + .2817188376 * b + .6299787005 * c); return [.2104542553 * l + .793617785 * m - .0040720468 * n, 1.9779984951 * l - 2.428592205 * m + .4505937099 * n, .0259040371 * l + .7827717662 * m - .808675766 * n]; };
+const toRGB = ([L, a, b]) => { const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, n = (L - .0894841775 * a - 1.291485548 * b) ** 3; return `rgb(${gam(4.0767416621 * l - 3.3077115913 * m + .2309699292 * n)} ${gam(-1.2684380046 * l + 2.6097574011 * m - .3413193965 * n)} ${gam(-.0041960863 * l - .7034186147 * m + 1.7076147010 * n)})`; };
+const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), root = getComputedStyle(document.documentElement);
+const HUES = [...Array(8).keys()].map(i => { probe.fillStyle = root.getPropertyValue(`--d${i}`).trim(); probe.fillRect(0, 0, 1, 1); return toLab(probe.getImageData(0, 0, 1, 1).data); });
+const hue = t => { const f = Math.min(.9999, Math.max(0, t)) * 7, i = Math.floor(f); return HUES[i].map((v, c) => v + (HUES[i + 1][c] - v) * (f - i)); };
+
+// ---- the frontier, resampled to one point per pixel of its length, with straight run-ins at both ends
+const RUN = 260, X = [], Y = [], C = [];
+{
+  const raw = [...Array(8001).keys()].map(i => { const a = i / 8000 * Math.PI / 2; return [W * Math.sin(a) ** (2 / P), Z - H * Math.cos(a) ** (2 / P)]; });
+  for (let i = RUN; i > 0; i--) { X.push(-i); Y.push(TOP); }
+  let d = 0; X.push(raw[0][0]); Y.push(raw[0][1]);
+  for (let i = 1; i < raw.length; i++) { let [x, y] = raw[i - 1]; const [p, q] = raw[i]; let l = Math.hypot(p - x, q - y); while (d + l >= 1) { const f = (1 - d) / l; x += (p - x) * f; y += (q - y) * f; X.push(x); Y.push(y); l = Math.hypot(p - x, q - y); d = 0; } d += l; }
+  const ex = X.at(-1), ey = Y.at(-1); for (let i = 1; i <= RUN; i++) { X.push(ex); Y.push(ey + i); }
+  for (let i = 0; i < X.length; i++) C.push(hue(Math.atan2(Math.max(0, X[i]) / W, Math.max(0, Z - Y[i]) / H) / (Math.PI / 2) * 1.13));
+}
+const LEN = X.length - 2 * RUN, at = (A, s) => { s += RUN; const i = Math.max(0, Math.min(A.length - 2, Math.floor(s))); return A[i] + (A[i + 1] - A[i]) * (s - i); };
+const WHITE = [1, 0, 0], tone = (s, k) => { const c = C[Math.max(0, Math.min(C.length - 1, Math.round(s + RUN)))]; return toRGB(c.map((v, i) => WHITE[i] + (v - WHITE[i]) * k)); };
+
+// ---- one endless belt of tokens per curve: five lengths, never two alike in a row
+const belt = id => {
+  let seed = 9176 + id * 7919; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, T = []; let p = 0, last = -1, first = -1;
+  while (p < LEN + 2 * RUN || last === first) { let k; do k = Math.floor(rnd() * 5); while (k === last); if (first < 0) first = k; last = k; const l = [.35, .9, 1.7, 2.8, 4.2][k] * TH; T.push([p, l]); p += l + TH + GAP; }
+  return { T, total: p, speed: FLOW * (.82 + .36 * rnd()), shift: rnd() * p };
+};
+const belts = new Map(), get = id => { const k = ((id % 24) + 24) % 24; if (!belts.has(k)) belts.set(k, belt(k)); return belts.get(k); };
+
+const clamp = v => Math.min(1, Math.max(0, v));
+const strength = e => e <= 0 ? 1 : e < 1 ? 1 - .26 * e : .74 * .855 ** (e - 1);
+// a slow swell travels down every stream, so tokens breathe a little closer together and further apart
+const swell = (s, t, id) => s + 6 * Math.sin(s / 74 - t * .9 + id * 1.7);
+
+function draw(t) {
+  const k0 = cv.width / W0; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.lineCap = 'round';
+  const push = t / PUSH, step = Math.floor(push), f = push - step;
+  for (let j = LANES; j >= 0; j--) {
+    const e = j - f, id = j + step, k = R ** e, alpha = Math.min(clamp(1 + e / .5), clamp(LANES - e)); if (alpha <= 0) continue;
+    const b = get(id), on = strength(e);
+    g.setTransform(k0 * k, 0, 0, k0 * k, 0, k0 * Z * (1 - k)); g.globalAlpha = alpha; g.lineWidth = TH;
+    const off = b.shift + t * b.speed;
+    for (const [p, l] of b.T) {
+      const s = ((p + off) % b.total) - RUN + 20; if (s > LEN + 60) continue;
+      const a = swell(s, t, id), z = swell(s + l, t, id), m = (a + z) / 2, x1 = at(X, a), y1 = at(Y, a), x2 = at(X, z), y2 = at(Y, z);
+      if (Z + (Math.min(y1, y2) - Z) * k > H0 + TH) continue;
+      const c = g.createLinearGradient(x1, y1, x2 + .01, y2); c.addColorStop(0, tone(a, on)); c.addColorStop(.5, tone(m, on)); c.addColorStop(1, tone(z, on));
+      g.strokeStyle = c; g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(2 * at(X, m) - (x1 + x2) / 2, 2 * at(Y, m) - (y1 + y2) / 2, x2, y2); g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
+}
+
+// ---- the curves are on screen from the first paint and never leave it. The clock runs only while the cover can be seen,
+// and a reload picks it up where it was
+const KEY = 'bench-cover-time', saved = () => { try { return +sessionStorage.getItem(KEY) || 0; } catch { return 0; } };
+const keep = () => { try { sessionStorage.setItem(KEY, t.toFixed(2)); } catch {} };
+const still = matchMedia('(prefers-reduced-motion: reduce)'); let t = Math.max(6, saved()), prev = 0, raf = 0, seen = false, held = false;
+const tick = now => { t += Math.min(.05, Math.max(0, now - prev) / 1000); prev = now; draw(t); raf = requestAnimationFrame(tick); };
+const sync = () => { const go = seen && !held && !still.matches; if (go && !raf) { prev = performance.now(); raf = requestAnimationFrame(tick); } if (!go && raf) { cancelAnimationFrame(raf); raf = 0; } if (!go) draw(t); };
+new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; sync(); }).observe(box);
+still.addEventListener('change', sync);
+box.addEventListener('click', () => { if (!getSelection().toString()) { held = !held; sync(); } });
+new ResizeObserver(() => {
+  const w = box.clientWidth, d = Math.min(2, devicePixelRatio || 1), h = Math.round(w * H0 / W0); if (!w) return;
+  cv.width = Math.round(w * d); cv.height = Math.round(h * d); draw(t); parent.postMessage({ type: 'viz-height', height: h }, '*');
+}).observe(box);
+// the browser may throw the canvas away (a graphics reset, a long time in the background), so paint it again when it comes back
+cv.addEventListener('contextrestored', () => draw(t));
+addEventListener('pageshow', () => draw(t)); addEventListener('pagehide', keep);
+document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); else draw(t); });
+sync();
+</script>
+</body>
+</html>

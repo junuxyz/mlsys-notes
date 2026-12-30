@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompts from real datasets</title>
+<link rel="stylesheet" href="kit/folio.css">
+</head>
+<body>
+<script type="module">
+import { rows, BASE, tint } from './kit/rows.js';
+
+// Two real prompts, the first GSM8K test question and strlen from HumanEval. One block per word at its true length.
+// The opening is spelled out and the rest keeps its shape, prose for one and indented code for the other.
+const MATH = ['Janet’s ducks lay 16 eggs per day.'.split(' '), [3, 4, 5, 3, 9, 5, 7, 3, 5, 7, 3, 3, 7, 5, 3, 4, 5, 3, 5, 3, 9, 2, 3, 8, 6, 5, 3, 2, 3, 5, 4, 4, 3, 4, 2, 7, 4, 3, 4, 5, 3, 2, 3, 8, 7]];
+const CODE = ['def strlen(string: str) -> int:'.split(' '), [[3, 6, 6, 2, 5, 6], [3, 10], [1], [3, 13], [1], [3]]];
+
+rows({
+  lab: 130,
+  aria: 'Two real prompts drawn word by word. A GSM8K math question that starts with Janet’s ducks lay 16 eggs per day, and a HumanEval function that starts with def strlen(string: str) -> int.',
+  draw(p, W) {
+    const { x0, narrow } = p, IN = tint(BASE, 30), SAID = tint(BASE, 55), bh = 13, lh = 18, open = 27, sp = 4;
+    // lays words out like text and returns the bottom edge of the last line
+    const flow = (list, y, mono, indent = 0) => {
+      let x = x0 + indent; const said = typeof list[0] === 'string', h = said ? 21 : bh;
+      const st = { style: { fill: 'var(--ink)', fontSize: mono ? '12px' : '13px', ...(mono ? { fontFamily: 'var(--mono)' } : {}) } };
+      for (const t of list) {
+        let w = t * (mono ? 7.2 : 6.2) + 5;
+        if (said) { const probe = p.text('', 0, 0, t, 'start', undefined, st); w = probe.getComputedTextLength() + (narrow ? 8 : 12); probe.remove(); }
+        if (x + w > W) { x = x0 + indent; y += said ? open : lh; }
+        p.rect(x, y, w, h, said ? SAID : IN, { rx: said ? 4 : 3 });
+        if (said) p.text('', x + w / 2, y + 15, t, 'middle', undefined, st);
+        x += w + sp;
+      }
+      return y + h;
+    };
+    let y = narrow ? 18 : 0;
+    p.name(narrow ? y - 7 : y + 13, 'GSM8K', 'a math question');
+    y = flow(MATH[1], flow(MATH[0], y, false) + 6, false) + (narrow ? 38 : 28);
+    p.name(narrow ? y - 7 : y + 13, 'HumanEval', 'a function to finish');
+    y = flow(CODE[0], y, true) + 6;
+    for (const l of CODE[1]) y = flow(l, y, true, narrow ? 20 : 30) + lh - bh;
+    return y - (lh - bh) + 2;
+  },
+});
+</script>
+</body>
+</html>

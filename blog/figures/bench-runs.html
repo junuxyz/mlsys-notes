@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One server startup, 30 runs</title>
+<link rel="stylesheet" href="kit/folio.css">
+</head>
+<body>
+<script type="module">
+import { rows, BASE, COST, tint } from './kit/rows.js';
+
+// The two nested loops of vllm bench sweep serve. The outer loop has one server config, so the server starts once.
+// The inner loop is every workload at every concurrency limit, one cell per run.
+const WL = ['1K1K', '1K8K', '8K1K'], CS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512];
+
+rows({
+  lab: 0,
+  aria: 'One server config is started once, which takes 14 minutes. The same server then runs all 30 client configs: three workloads, 1K1K, 1K8K and 8K1K, each at ten concurrency limits from 1 to 512.',
+  draw(p, W) {
+    const { narrow } = p, ch = narrow ? 24 : 30, gap = 4, gridH = 3 * ch + 2 * gap;
+    const sw = narrow ? W : 150, gx = narrow ? 42 : sw + 78, cw = (W - gx + gap) / CS.length;
+    const sy = 22, sh = narrow ? 44 : gridH, gy = narrow ? sy + sh + 48 : sy;
+
+    p.text('name', 0, 11, '1 server config');
+    p.rect(0, sy, sw, sh, tint(COST, 36), { rx: 6 });
+    p.text('num', sw / 2, sy + sh / 2 - 3, 'Start the server', 'middle');
+    p.text('', sw / 2, sy + sh / 2 + 14, '14 minutes, once', 'middle');
+
+    p.text('name', narrow ? 0 : gx, gy - 11, narrow ? '× 30 client configs' : '30 client configs');
+    if (!narrow) p.text('', sw + 20, sy + sh / 2 + 6, '×', 'middle', undefined, { style: 'font-size:18px' });
+    WL.forEach((w, r) => {
+      const y = gy + r * (ch + gap);
+      p.text('', gx - 10, y + ch / 2 + 4, w, 'end');
+      CS.forEach((c, i) => p.rect(gx + i * cw, y, cw - gap, ch, tint(BASE, 30), { rx: 4 }));
+    });
+    const base = gy + gridH;
+    CS.forEach((c, i) => p.text('quiet', gx + i * cw + (cw - gap) / 2, base + 17, (narrow ? '' : 'C') + c, 'middle'));
+    return base + 22;
+  },
+});
+</script>
+</body>
+</html>

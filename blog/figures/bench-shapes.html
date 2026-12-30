@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input and output lengths of the three workloads</title>
+<link rel="stylesheet" href="kit/folio.css">
+</head>
+<body>
+<script type="module">
+import { rows, BASE, tint } from './kit/rows.js';
+
+// The three target shapes, one request each at true scale: pale input, then strong output. That lengths are sampled from
+// 80% to 100% of the target is said in the text and left out here.
+const WL = [['1K1K', 'Chat', 1, 1], ['1K8K', 'Reasoning', 1, 8], ['8K1K', 'Summarization', 8, 1]], MOST = 9;
+
+rows({
+  lab: 138,
+  aria: 'One request from each workload. 1K1K, chat, has 1K input and 1K output tokens. 1K8K, reasoning, has 1K input and 8K output. 8K1K, summarization, has 8K input and 1K output.',
+  draw(p, W) {
+    const { x0, narrow } = p, k = (W - x0) / MOST, bh = 32, gap = narrow ? 42 : 18;
+    let y = narrow ? 20 : 0;
+    for (const [id, use, a, b] of WL) {
+      p.name(narrow ? y - 9 : y + bh / 2, id, use);
+      const part = (x, n, what, fill) => {
+        p.rect(x, y, n * k - 2, bh, fill, { rx: 4 });
+        p.text('', x + (n * k - 2) / 2, y + bh / 2 + 4, narrow && n === 1 ? '1K' : `${n}K ${what}`, 'middle', undefined, { style: { fill: 'var(--ink)' } });
+      };
+      part(x0, a, 'input', tint(BASE, 34)); part(x0 + a * k, b, 'output', tint(BASE, 72));
+      y += bh + gap;
+    }
+    return y - gap + 1;
+  },
+});
+</script>
+</body>
+</html>

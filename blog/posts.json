@@ -1,5 +1,30 @@
 [
   {
+    "slug": "vllm-tpu-benchmarking",
+    "source": "notes/vllm-torchtpu-benchmark.md",
+    "title": "A Friendly Guide to Benchmarking LLM Inference on TPUs",
+    "topic": "Inference",
+    "date": "2026-12-30",
+    "thumbnail": "assets/notes/vllm-tpu-benchmarking/thumbnail.png",
+    "flags": "flags/vllm-torchtpu.json",
+    "figures": {
+      "bench-itl-tpot": "figures/bench-itl-tpot.html",
+      "tpu-devices": "figures/tpu-devices.html",
+      "tpu-step-budget": "figures/tpu-step-budget.html",
+      "tpu-block-slot": "figures/tpu-block-slot.html",
+      "bench-sweep": "figures/bench-sweep.html",
+      "bench-interactivity": "figures/bench-interactivity.html",
+      "bench-tpot": "figures/bench-tpot.html",
+      "bench-cover": "figures/bench-cover.html",
+      "bench-trace": "figures/bench-trace.html",
+      "bench-domain": "figures/bench-domain.html",
+      "bench-random": "figures/bench-random.html",
+      "bench-shapes": "figures/bench-shapes.html",
+      "bench-runs": "figures/bench-runs.html",
+      "bench-latency": "figures/bench-latency.html"
+    }
+  },
+  {
     "slug": "inside-dflash",
     "source": "notes/inside-dflash.md",
     "title": "Inside DFlash",

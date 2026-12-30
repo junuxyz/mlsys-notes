@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four chips, eight devices</title>
+<link rel="stylesheet" href="kit/folio.css">
+<style>
+  .fx{position:relative}
+  .fx svg{cursor:default}
+  .fx .name{font-size:var(--t-sm);font-weight:620;fill:var(--ink)}
+  .fx .sub{font-size:var(--t-xs);fill:var(--ink-2);font-variant-numeric:tabular-nums}
+  .fx .dev{font-size:var(--t-md);font-weight:650;font-variant-numeric:tabular-nums}
+  .fx .chip{font-size:var(--t-xs);fill:var(--muted)}
+  .fx [data-d]{transition:opacity var(--d-fast)}
+  .fx.hovering [data-d]{opacity:.22}
+  .fx.hovering [data-d].on{opacity:1}
+  .fx .range{opacity:0} .fx .on .range{opacity:1}
+  .fx .each{transition:opacity var(--d-fast)} .fx.hovering .each{opacity:0}
+</style>
+</head>
+<body>
+<script type="module">
+import { mount, onWidth, h, s, entrance } from './kit/folio.js';
+
+// One v7x-8 host: 4 chips with 2 chiplets each, which vllm-torchtpu sees as 8 devices. TP8 cuts every dense
+// weight into 8 slices. EP8 gives each device 32 whole experts of the 256 routed experts per MoE layer
+// (contiguous ranges, as the log's "ep_rank=0, loading 32/256 experts" suggests for rank 0).
+const CHIPS = 4, DEV = 8, EXPERTS = 256, EPD = EXPERTS / DEV;
+const col = d => `var(--d${d})`, tint = d => `color-mix(in oklab, var(--d${d}) 30%, var(--stage))`;
+
+const box = h('div', { class: 'fx' }), svg = s('svg', { role: 'img', 'aria-label': 'Four chips with two devices each, numbered 0 to 7. Every dense weight is cut into 8 slices, one per device. The 256 routed experts of each MoE layer are split 32 per device.' });
+box.append(svg); mount(box);
+entrance(box);
+let hover = null;
+const labW = W => W < 520 ? 0 : 130;
+
+function draw(W) {
+  svg.replaceChildren();
+  const narrow = W < 520, x0 = labW(W), cw = (W - x0) / DEV;
+  const g = d => s('g', { 'data-d': d, class: hover === d ? 'on' : '' }, svg);
+  const name = (y, text) => s('text', { class: 'name', x: 0, y: narrow ? y - 10 : y, 'dominant-baseline': narrow ? 'auto' : 'central', text }, svg);
+  let y = narrow ? 22 : 6;
+
+  // 1. chips, each holding two devices
+  const dh = 46;
+  if (narrow) name(y, 'Devices'); else name(y + dh / 2, 'Devices');
+  for (let c = 0; c < CHIPS; c++) {
+    const cx = x0 + c * 2 * cw;
+    s('rect', { 'data-enter': 'fade', style: { '--at': c * 80 }, x: cx + 3, y: y - 3, width: 2 * cw - 6, height: dh + 26, rx: 8, fill: 'none', stroke: 'var(--hair)', 'stroke-width': 1.2 }, svg);
+    s('text', { 'data-enter': 'fade', style: { '--at': c * 80 }, class: 'chip', x: cx + cw, y: y + dh + 15, 'text-anchor': 'middle', text: `chip ${c}` }, svg);
+    for (let p = 0; p < 2; p++) {
+      const d = 2 * c + p, gg = g(d), dx = cx + p * cw + (p ? 3 : 8);
+      s('rect', { 'data-enter': 'pop', style: { '--at': 200 + d * 50 }, x: dx, y: y + 2, width: cw - 11, height: dh - 4, rx: 5, fill: tint(d) }, gg);
+      s('text', { 'data-enter': 'fade', style: { '--at': 500 }, class: 'dev', x: dx + (cw - 11) / 2, y: y + dh / 2 + 1, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: 'var(--ink)', text: String(d) }, gg);
+    }
+  }
+  y += dh + 26 + (narrow ? 40 : 26);
+
+  // 2. dense weights: every matrix cut into 8 slices
+  const bh = 22;
+  name(y + bh / 2, 'Dense weights');
+  for (let d = 0; d < DEV; d++) s('rect', { 'data-enter': 'grow', style: { '--at': 600 + d * 40 }, x: x0 + d * cw + 1, y, width: cw - 2, height: bh, rx: 3, fill: tint(d) }, g(d));
+  s('text', { class: 'sub', x: W, y: y + bh + 15, 'text-anchor': 'end', text: '1/8 of every matrix each' }, svg);
+  y += bh + (narrow ? 50 : 36);
+
+  // 3. routed experts: 32 whole experts per device
+  name(y + bh / 2, 'Routed experts');
+  const ew = (W - x0) / EXPERTS;
+  for (let d = 0; d < DEV; d++) {
+    const gg = g(d);
+    for (let e = 0; e < EPD; e++) {
+      const i = d * EPD + e;
+      s('rect', { 'data-enter': 'fade', style: { '--at': 900 + d * 40 }, x: x0 + i * ew + .3, y, width: Math.max(.6, ew - .6), height: bh, fill: col(d) }, gg);
+    }
+    s('text', { class: 'sub range', x: Math.min(W - 40, Math.max(x0 + 40, x0 + (d + .5) * EPD * ew)), y: y + bh + 15, 'text-anchor': 'middle', text: `experts ${d * EPD}–${d * EPD + EPD - 1}` }, gg);
+  }
+  s('text', { class: 'sub each', x: W, y: y + bh + 15, 'text-anchor': 'end', text: '32 of 256 each' }, svg);
+  return y + bh + 22;
+}
+
+function render(W) { const H = draw(W); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); }
+function light(d) {
+  hover = d; box.classList.toggle('hovering', d != null);
+  for (const g of svg.querySelectorAll('[data-d]')) g.classList.toggle('on', +g.dataset.d === d);
+}
+// hovering anything in a device's column lights that device in all three rows
+svg.addEventListener('pointermove', e => {
+  const b = svg.getBoundingClientRect(), W = b.width, x0 = labW(W);
+  const d = Math.floor((e.clientX - b.left - x0) / ((W - x0) / DEV));
+  const v = d >= 0 && d < DEV ? d : null;
+  if (v !== hover) light(v);
+});
+svg.addEventListener('pointerleave', () => { light(null); });
+onWidth(box, render);
+</script>
+</body>
+</html>
