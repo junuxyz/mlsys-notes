@@ -1,0 +1,1483 @@
+# Selected lines from the Ironwood sweep (UTC).
+# Startup and all 30 benchmark reports in execution order.
+# Worker startup messages are limited to TP0_EP0. Job and process IDs, private paths, hostnames,
+# request logs, progress bars and unrelated diagnostics are omitted.
+2026-12-28T03:29:24+00:00
+mode=sweep
+# vllm-torchtpu commit
+10e18cc454c121c8a3f1558391a458984d3fc34e
+I0000 00:00:1798428603.148356 libtpu_version.cc:63] Setting libtpu version to: 0.0.50
+Server command: ['vllm', 'serve', 'Qwen/Qwen3.5-35B-A3B-FP8', '--host', '127.0.0.1', '--tensor-parallel-size', '8', '--enable-expert-parallel', '--kv-cache-dtype', 'fp8', '--attention-backend', 'CUSTOM', '--max-model-len', '16384', '--max-num-batched-tokens', '8192', '--max-num-seqs', '512', '--gpu-memory-utilization', '0.9', '--no-enable-prefix-caching', '--block-size', '256', '--limit-mm-per-prompt', '{"image":0,"video":0}', '--default-chat-template-kwargs', '{"enable_thinking":false}']
+(APIServer) INFO 12-28 03:30:37 [startup.py:38]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.34.0
+(APIServer) INFO 12-28 03:30:37 [startup.py:96] non-default args: {'model_tag': 'Qwen/Qwen3.5-35B-A3B-FP8', 'default_chat_template_kwargs': {'enable_thinking': False}, 'host': '127.0.0.1', 'model': 'Qwen/Qwen3.5-35B-A3B-FP8', 'max_model_len': 16384, 'attention_backend': 'CUSTOM', 'tensor_parallel_size': 8, 'enable_expert_parallel': True, 'block_size': 256, 'gpu_memory_utilization': 0.9, 'kv_cache_dtype': 'fp8', 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 0, 'video': 0}, 'max_num_batched_tokens': 8192, 'max_num_seqs': 512}
+(APIServer) INFO 12-28 03:30:52 [utils.py:419] Using LBNHC KV cache layout.
+(APIServer) INFO 12-28 03:30:52 [tpu_platform.py:2110] Using token paddings: [16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192]
+(Worker_TP0_EP0) INFO 12-28 03:31:27 [default_loader.py:518] EP weight filter: ep_size=8, ep_rank=0, loading 32/256 experts
+(Worker_TP0_EP0) INFO 12-28 03:31:31 [default_loader.py:543] Loading weights took 3.86 seconds
+(Worker_TP0_EP0) INFO 12-28 03:31:33 [tpu_runner.py:7546] Attn layer census (role, impl, width_before_init, width_after_init, head_size) -> count: {('target', 'PallasBatchedRPAAttentionBackendImpl', 1, 1, 256): 10} | draft names known=0
+(Worker_TP0_EP0) INFO 12-28 03:31:33 [tpu_block_size_utils.py:498] TPU block_size derivation path: backend=CUSTOM -> backend_supported_kernel_block_sizes=[128, 256] -> input_block_size=256 -> mamba_raw_state_bytes=274432 -> mamba_required_state_bytes=278528 -> fa_pool_row(tokens=1, raw_payload_per_token=512 + layout_padding=512 -> physical_bytes=1024) -> mamba_fit_block_size=272 -> user_block_size_floor=256 -> backend_min_page_size=64 -> final_block_size=384 (source=mamba_state_fit).
+(Worker_TP0_EP0) INFO 12-28 03:31:33 [tpu_block_size_utils.py:521] TPU block_slot derivation path: final_block_size=384 -> fa_raw_payload_slot_bytes=196608 -> fa_layout_padding_slot_bytes=196608 -> fa_physical_slot_bytes=393216 -> cache_slot_bytes=393216 -> mamba_layout_padding_bytes=4096 -> mamba_slot_tail_padding_bytes=114688 -> mamba_slot_padding_bytes=118784 -> fa_slot_tail_padding_bytes=0.
+(Worker_TP0_EP0) INFO 12-28 03:31:33 [tpu_block_size_utils.py:565] Adjusting TPU FA block_size for CUSTOM: 256 -> 384, block_size_source=mamba_state_fit, supported_kernel_block_sizes=[128, 256].
+(Worker_TP0_EP0) INFO 12-28 03:31:33 [tpu_platform.py:1919] Using KV cache block size: 384
+(Worker_TP0_EP0) WARNING 12-28 03:31:33 [kv_cache_manager.py:309] KV cache pages are 2.00x larger than num_kv_heads=1 at head_size=256 with dtype torch.float8_e4m3fn requires: the CUSTOM layout pads head_size to a whole 128-lane register and the K/V vectors to a whole 32-bit word, so HBM use exceeds a shape-and-dtype estimate. Where head_size is a multiple of 128, lowering tensor parallelism (more KV heads per rank) or enabling attention data parallelism avoids it.
+(Worker_TP0_EP0) INFO 12-28 03:31:56 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (8192, 8192)
+(Worker_TP0_EP0) INFO 12-28 03:33:34 [tpu_worker.py:847] Memory statistics | total_hbm_limit_gb=94.74GiB | total_hbm_limit_cap_gb=85.26GiB | total_hbm_used_gb=4.48GiB | kv_connector_hbm_reserve_gb=0.0GiB | lora_slot_write_hbm_gb=0.0GiB | pp_handoff_hbm_reserve_gb=0.0GiB | routed_experts_hbm_reserve_gb=0.0GiB | megakernel_hbm_reserve_gb=0.0GiB | draft_step_hbm_reserve_gb=0.0GiB | draft_probs_hbm_reserve_gb=0.0GiB | encoder_rows_hbm_reserve_gb=0.0GiB | pcp_streaming_hbm_reserve_gb=0.0GiB | total_hbm_avail_gb=80.79GiB | profile_run=ran
+(EngineCore) INFO 12-28 03:33:34 [kv_cache_utils.py:1168] TPU KV cache size: 7,856,840 tokens, Maximum concurrency for 16,384 tokens per request: 479.54x
+(Worker_TP0_EP0) INFO 12-28 03:34:07 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (16, 16)
+(Worker_TP0_EP0) INFO 12-28 03:34:54 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (32, 32)
+(Worker_TP0_EP0) INFO 12-28 03:35:39 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (64, 64)
+(Worker_TP0_EP0) INFO 12-28 03:36:26 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (128, 128)
+(Worker_TP0_EP0) INFO 12-28 03:37:18 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (256, 256)
+(Worker_TP0_EP0) INFO 12-28 03:38:08 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (512, 512)
+(Worker_TP0_EP0) INFO 12-28 03:38:59 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (1024, 1024)
+(Worker_TP0_EP0) INFO 12-28 03:39:53 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (2048, 2048)
+(Worker_TP0_EP0) INFO 12-28 03:40:48 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (4096, 4096)
+(Worker_TP0_EP0) INFO 12-28 03:41:43 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (8192, 8192)
+(EngineCore) INFO 12-28 03:43:01 [core.py:451] init engine (profile, create kv cache, warmup model) took 688.04 s (compilation: 554.90 s)
+(APIServer) INFO 12-28 03:43:05 [entry.py:139] Starting vLLM server on http://127.0.0.1:8000
+INFO:     Application startup complete.
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 1, 'num_prompts': 32}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '1', '--num-prompts', '32', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=1-num_prompts=32', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=1-num_prompts=32/run=0.json
+(MainProcess) INFO 12-28 03:43:20 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     32
+Failed requests:                         0
+Maximum request concurrency:             1
+Benchmark duration (s):                  157.35
+Total input tokens:                      29722
+Total generated tokens:                  29802
+Request throughput (req/s):              0.20
+Output token throughput (tok/s):         189.40
+Peak output token throughput (tok/s):    195.00
+Peak concurrent requests:                2.00
+Total token throughput (tok/s):          378.29
+---------------Time to First Token----------------
+Mean TTFT (ms):                          31.78
+Median TTFT (ms):                        31.76
+P50 TTFT (ms):                           31.76
+P90 TTFT (ms):                           32.86
+P99 TTFT (ms):                           36.50
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.25
+Median TPOT (ms):                        5.24
+P50 TPOT (ms):                           5.24
+P90 TPOT (ms):                           5.32
+P99 TPOT (ms):                           5.35
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.25
+Median ITL (ms):                         5.21
+P50 ITL (ms):                            5.21
+P90 ITL (ms):                            5.42
+P99 ITL (ms):                            6.64
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          4916.80
+Median E2EL (ms):                        4955.16
+P50 E2EL (ms):                           4955.16
+P90 E2EL (ms):                           5307.51
+P99 E2EL (ms):                           5367.01
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 2, 'num_prompts': 32}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '2', '--num-prompts', '32', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=2-num_prompts=32', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=2-num_prompts=32/run=0.json
+(MainProcess) INFO 12-28 03:46:13 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     32
+Failed requests:                         0
+Maximum request concurrency:             2
+Benchmark duration (s):                  80.31
+Total input tokens:                      29722
+Total generated tokens:                  29802
+Request throughput (req/s):              0.40
+Output token throughput (tok/s):         371.08
+Peak output token throughput (tok/s):    386.00
+Peak concurrent requests:                4.00
+Total token throughput (tok/s):          741.17
+---------------Time to First Token----------------
+Mean TTFT (ms):                          36.30
+Median TTFT (ms):                        35.67
+P50 TTFT (ms):                           35.67
+P90 TTFT (ms):                           37.81
+P99 TTFT (ms):                           59.52
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.30
+Median TPOT (ms):                        5.31
+P50 TPOT (ms):                           5.31
+P90 TPOT (ms):                           5.36
+P99 TPOT (ms):                           5.37
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.30
+Median ITL (ms):                         5.27
+P50 ITL (ms):                            5.27
+P90 ITL (ms):                            5.42
+P99 ITL (ms):                            6.55
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          4971.11
+Median E2EL (ms):                        5034.21
+P50 E2EL (ms):                           5034.21
+P90 E2EL (ms):                           5382.10
+P99 E2EL (ms):                           5449.54
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 4, 'num_prompts': 32}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '4', '--num-prompts', '32', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=4-num_prompts=32', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=4-num_prompts=32/run=0.json
+(MainProcess) INFO 12-28 03:47:49 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     32
+Failed requests:                         0
+Maximum request concurrency:             4
+Benchmark duration (s):                  41.13
+Total input tokens:                      29722
+Total generated tokens:                  29802
+Request throughput (req/s):              0.78
+Output token throughput (tok/s):         724.66
+Peak output token throughput (tok/s):    768.00
+Peak concurrent requests:                7.00
+Total token throughput (tok/s):          1447.38
+---------------Time to First Token----------------
+Mean TTFT (ms):                          40.51
+Median TTFT (ms):                        35.68
+P50 TTFT (ms):                           35.68
+P90 TTFT (ms):                           46.69
+P99 TTFT (ms):                           93.66
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.38
+Median TPOT (ms):                        5.39
+P50 TPOT (ms):                           5.39
+P90 TPOT (ms):                           5.43
+P99 TPOT (ms):                           5.45
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.37
+Median ITL (ms):                         5.31
+P50 ITL (ms):                            5.31
+P90 ITL (ms):                            5.50
+P99 ITL (ms):                            6.75
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          5040.71
+Median E2EL (ms):                        5131.57
+P50 E2EL (ms):                           5131.57
+P90 E2EL (ms):                           5406.72
+P99 E2EL (ms):                           5510.06
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 8, 'num_prompts': 32}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '8', '--num-prompts', '32', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=8-num_prompts=32', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=8-num_prompts=32/run=0.json
+(MainProcess) INFO 12-28 03:48:46 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     32
+Failed requests:                         0
+Maximum request concurrency:             8
+Benchmark duration (s):                  21.51
+Total input tokens:                      29722
+Total generated tokens:                  29802
+Request throughput (req/s):              1.49
+Output token throughput (tok/s):         1385.56
+Peak output token throughput (tok/s):    1520.00
+Peak concurrent requests:                13.00
+Total token throughput (tok/s):          2767.39
+---------------Time to First Token----------------
+Mean TTFT (ms):                          59.95
+Median TTFT (ms):                        35.50
+P50 TTFT (ms):                           35.50
+P90 TTFT (ms):                           147.43
+P99 TTFT (ms):                           148.03
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.41
+Median TPOT (ms):                        5.43
+P50 TPOT (ms):                           5.43
+P90 TPOT (ms):                           5.47
+P99 TPOT (ms):                           5.48
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.41
+Median ITL (ms):                         5.30
+P50 ITL (ms):                            5.30
+P90 ITL (ms):                            5.47
+P99 ITL (ms):                            7.70
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          5095.20
+Median E2EL (ms):                        5167.78
+P50 E2EL (ms):                           5167.78
+P90 E2EL (ms):                           5498.75
+P99 E2EL (ms):                           5594.95
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 16, 'num_prompts': 64}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '16', '--num-prompts', '64', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=16-num_prompts=64', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=16-num_prompts=64/run=0.json
+(MainProcess) INFO 12-28 03:49:23 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     64
+Failed requests:                         0
+Maximum request concurrency:             16
+Benchmark duration (s):                  22.88
+Total input tokens:                      59524
+Total generated tokens:                  59086
+Request throughput (req/s):              2.80
+Output token throughput (tok/s):         2582.63
+Peak output token throughput (tok/s):    2883.00
+Peak concurrent requests:                29.00
+Total token throughput (tok/s):          5184.41
+---------------Time to First Token----------------
+Mean TTFT (ms):                          75.81
+Median TTFT (ms):                        36.46
+P50 TTFT (ms):                           36.46
+P90 TTFT (ms):                           225.45
+P99 TTFT (ms):                           254.52
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.76
+Median TPOT (ms):                        5.77
+P50 TPOT (ms):                           5.77
+P90 TPOT (ms):                           5.84
+P99 TPOT (ms):                           5.87
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.76
+Median ITL (ms):                         5.56
+P50 ITL (ms):                            5.56
+P90 ITL (ms):                            5.76
+P99 ITL (ms):                            18.72
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          5384.95
+Median E2EL (ms):                        5413.40
+P50 E2EL (ms):                           5413.40
+P90 E2EL (ms):                           5800.96
+P99 E2EL (ms):                           5968.51
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 32, 'num_prompts': 128}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '32', '--num-prompts', '128', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=32-num_prompts=128', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=32-num_prompts=128/run=0.json
+(MainProcess) INFO 12-28 03:50:02 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     128
+Failed requests:                         0
+Maximum request concurrency:             32
+Benchmark duration (s):                  25.37
+Total input tokens:                      118610
+Total generated tokens:                  117553
+Request throughput (req/s):              5.05
+Output token throughput (tok/s):         4634.05
+Peak output token throughput (tok/s):    5335.00
+Peak concurrent requests:                50.00
+Total token throughput (tok/s):          9309.76
+---------------Time to First Token----------------
+Mean TTFT (ms):                          109.21
+Median TTFT (ms):                        44.21
+P50 TTFT (ms):                           44.21
+P90 TTFT (ms):                           362.28
+P99 TTFT (ms):                           450.10
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          6.48
+Median TPOT (ms):                        6.53
+P50 TPOT (ms):                           6.53
+P90 TPOT (ms):                           6.66
+P99 TPOT (ms):                           6.74
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           6.49
+Median ITL (ms):                         6.12
+P50 ITL (ms):                            6.12
+P90 ITL (ms):                            6.49
+P99 ITL (ms):                            19.55
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          6061.14
+Median E2EL (ms):                        6018.35
+P50 E2EL (ms):                           6018.35
+P90 E2EL (ms):                           6752.49
+P99 E2EL (ms):                           7062.36
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 64, 'num_prompts': 256}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '64', '--num-prompts', '256', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=64-num_prompts=256', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=64-num_prompts=256/run=0.json
+(MainProcess) INFO 12-28 03:50:44 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     256
+Failed requests:                         0
+Maximum request concurrency:             64
+Benchmark duration (s):                  32.63
+Total input tokens:                      236163
+Total generated tokens:                  235887
+Request throughput (req/s):              7.85
+Output token throughput (tok/s):         7228.75
+Peak output token throughput (tok/s):    8704.00
+Peak concurrent requests:                92.00
+Total token throughput (tok/s):          14465.95
+---------------Time to First Token----------------
+Mean TTFT (ms):                          161.65
+Median TTFT (ms):                        56.72
+P50 TTFT (ms):                           56.72
+P90 TTFT (ms):                           550.02
+P99 TTFT (ms):                           777.97
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          8.16
+Median TPOT (ms):                        8.27
+P50 TPOT (ms):                           8.27
+P90 TPOT (ms):                           8.53
+P99 TPOT (ms):                           8.67
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           8.17
+Median ITL (ms):                         7.37
+P50 ITL (ms):                            7.37
+P90 ITL (ms):                            8.28
+P99 ITL (ms):                            30.57
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          7681.73
+Median E2EL (ms):                        7591.08
+P50 E2EL (ms):                           7591.08
+P90 E2EL (ms):                           8655.01
+P99 E2EL (ms):                           9055.04
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 128, 'num_prompts': 512}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '128', '--num-prompts', '512', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=128-num_prompts=512', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=128-num_prompts=512/run=0.json
+(MainProcess) INFO 12-28 03:51:34 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     512
+Failed requests:                         0
+Maximum request concurrency:             128
+Benchmark duration (s):                  45.70
+Total input tokens:                      472050
+Total generated tokens:                  472791
+Request throughput (req/s):              11.20
+Output token throughput (tok/s):         10345.62
+Peak output token throughput (tok/s):    13312.00
+Peak concurrent requests:                162.00
+Total token throughput (tok/s):          20675.03
+---------------Time to First Token----------------
+Mean TTFT (ms):                          280.27
+Median TTFT (ms):                        85.76
+P50 TTFT (ms):                           85.76
+P90 TTFT (ms):                           977.75
+P99 TTFT (ms):                           1530.19
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          11.49
+Median TPOT (ms):                        11.67
+P50 TPOT (ms):                           11.67
+P90 TPOT (ms):                           12.24
+P99 TPOT (ms):                           12.48
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           11.51
+Median ITL (ms):                         9.79
+P50 ITL (ms):                            9.79
+P90 ITL (ms):                            11.31
+P99 ITL (ms):                            34.79
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          10894.59
+Median E2EL (ms):                        10892.78
+P50 E2EL (ms):                           10892.78
+P90 E2EL (ms):                           12480.69
+P99 E2EL (ms):                           13126.39
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 256, 'num_prompts': 1024}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '256', '--num-prompts', '1024', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=256-num_prompts=1024', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=256-num_prompts=1024/run=0.json
+(MainProcess) INFO 12-28 03:52:40 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     1024
+Failed requests:                         0
+Maximum request concurrency:             256
+Benchmark duration (s):                  70.03
+Total input tokens:                      944841
+Total generated tokens:                  943669
+Request throughput (req/s):              14.62
+Output token throughput (tok/s):         13475.02
+Peak output token throughput (tok/s):    17966.00
+Peak concurrent requests:                298.00
+Total token throughput (tok/s):          26966.78
+---------------Time to First Token----------------
+Mean TTFT (ms):                          514.29
+Median TTFT (ms):                        134.54
+P50 TTFT (ms):                           134.54
+P90 TTFT (ms):                           1922.51
+P99 TTFT (ms):                           2959.93
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          17.77
+Median TPOT (ms):                        18.17
+P50 TPOT (ms):                           18.17
+P90 TPOT (ms):                           19.39
+P99 TPOT (ms):                           19.90
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           17.79
+Median ITL (ms):                         14.44
+P50 ITL (ms):                            14.44
+P90 ITL (ms):                            31.64
+P99 ITL (ms):                            60.06
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          16891.60
+Median E2EL (ms):                        16785.47
+P50 E2EL (ms):                           16785.47
+P90 E2EL (ms):                           19782.09
+P99 E2EL (ms):                           21145.11
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 512, 'num_prompts': 1024}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '512', '--num-prompts', '1024', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=512-num_prompts=1024', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=922-random_range_ratio=0.11-max_concurrency=512-num_prompts=1024/run=0.json
+(MainProcess) INFO 12-28 03:54:14 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     1024
+Failed requests:                         0
+Maximum request concurrency:             512
+Benchmark duration (s):                  58.70
+Total input tokens:                      944841
+Total generated tokens:                  943669
+Request throughput (req/s):              17.44
+Output token throughput (tok/s):         16076.23
+Peak output token throughput (tok/s):    21661.00
+Peak concurrent requests:                565.00
+Total token throughput (tok/s):          32172.43
+---------------Time to First Token----------------
+Mean TTFT (ms):                          1779.90
+Median TTFT (ms):                        298.85
+P50 TTFT (ms):                           298.85
+P90 TTFT (ms):                           4994.04
+P99 TTFT (ms):                           6075.62
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          28.68
+Median TPOT (ms):                        29.01
+P50 TPOT (ms):                           29.01
+P90 TPOT (ms):                           32.04
+P99 TPOT (ms):                           33.36
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           28.72
+Median ITL (ms):                         23.64
+P50 ITL (ms):                            23.64
+P90 ITL (ms):                            29.77
+P99 ITL (ms):                            105.98
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          28217.60
+Median E2EL (ms):                        27729.12
+P50 E2EL (ms):                           27729.12
+P90 E2EL (ms):                           34749.78
+P99 E2EL (ms):                           37186.29
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 7373, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 1, 'num_prompts': 32}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '7373', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '1', '--num-prompts', '32', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=1-num_prompts=32', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=1-num_prompts=32/run=0.json
+(MainProcess) INFO 12-28 03:55:37 [utils.py:88] Sampling input_len from [6561, 8185] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     32
+Failed requests:                         0
+Maximum request concurrency:             1
+Benchmark duration (s):                  158.06
+Total input tokens:                      237656
+Total generated tokens:                  29802
+Request throughput (req/s):              0.20
+Output token throughput (tok/s):         188.55
+Peak output token throughput (tok/s):    197.00
+Peak concurrent requests:                2.00
+Total token throughput (tok/s):          1692.16
+---------------Time to First Token----------------
+Mean TTFT (ms):                          137.64
+Median TTFT (ms):                        138.45
+P50 TTFT (ms):                           138.45
+P90 TTFT (ms):                           146.37
+P99 TTFT (ms):                           147.77
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.16
+Median TPOT (ms):                        5.15
+P50 TPOT (ms):                           5.15
+P90 TPOT (ms):                           5.23
+P99 TPOT (ms):                           5.27
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.16
+Median ITL (ms):                         5.13
+P50 ITL (ms):                            5.13
+P90 ITL (ms):                            5.32
+P99 ITL (ms):                            6.31
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          4938.89
+Median E2EL (ms):                        4978.70
+P50 E2EL (ms):                           4978.70
+P90 E2EL (ms):                           5299.70
+P99 E2EL (ms):                           5432.38
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 7373, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 2, 'num_prompts': 32}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '7373', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '2', '--num-prompts', '32', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=2-num_prompts=32', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=2-num_prompts=32/run=0.json
+(MainProcess) INFO 12-28 03:58:32 [utils.py:88] Sampling input_len from [6561, 8185] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     32
+Failed requests:                         0
+Maximum request concurrency:             2
+Benchmark duration (s):                  81.53
+Total input tokens:                      237656
+Total generated tokens:                  29802
+Request throughput (req/s):              0.39
+Output token throughput (tok/s):         365.55
+Peak output token throughput (tok/s):    392.00
+Peak concurrent requests:                3.00
+Total token throughput (tok/s):          3280.65
+---------------Time to First Token----------------
+Mean TTFT (ms):                          144.15
+Median TTFT (ms):                        141.79
+P50 TTFT (ms):                           141.79
+P90 TTFT (ms):                           152.42
+P99 TTFT (ms):                           207.05
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.27
+Median TPOT (ms):                        5.27
+P50 TPOT (ms):                           5.27
+P90 TPOT (ms):                           5.31
+P99 TPOT (ms):                           5.33
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.27
+Median ITL (ms):                         5.15
+P50 ITL (ms):                            5.15
+P90 ITL (ms):                            5.32
+P99 ITL (ms):                            6.45
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          5047.30
+Median E2EL (ms):                        5131.56
+P50 E2EL (ms):                           5131.56
+P90 E2EL (ms):                           5412.87
+P99 E2EL (ms):                           5523.62
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 7373, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 4, 'num_prompts': 32}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '7373', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '4', '--num-prompts', '32', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=4-num_prompts=32', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=4-num_prompts=32/run=0.json
+(MainProcess) INFO 12-28 04:00:10 [utils.py:88] Sampling input_len from [6561, 8185] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     32
+Failed requests:                         0
+Maximum request concurrency:             4
+Benchmark duration (s):                  43.04
+Total input tokens:                      237656
+Total generated tokens:                  29802
+Request throughput (req/s):              0.74
+Output token throughput (tok/s):         692.41
+Peak output token throughput (tok/s):    772.00
+Peak concurrent requests:                7.00
+Total token throughput (tok/s):          6214.06
+---------------Time to First Token----------------
+Mean TTFT (ms):                          164.60
+Median TTFT (ms):                        141.64
+P50 TTFT (ms):                           141.64
+P90 TTFT (ms):                           227.97
+P99 TTFT (ms):                           386.62
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.49
+Median TPOT (ms):                        5.51
+P50 TPOT (ms):                           5.51
+P90 TPOT (ms):                           5.60
+P99 TPOT (ms):                           5.63
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.50
+Median ITL (ms):                         5.20
+P50 ITL (ms):                            5.20
+P90 ITL (ms):                            5.39
+P99 ITL (ms):                            7.25
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          5277.33
+Median E2EL (ms):                        5392.55
+P50 E2EL (ms):                           5392.55
+P90 E2EL (ms):                           5696.55
+P99 E2EL (ms):                           5891.90
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 7373, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 8, 'num_prompts': 32}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '7373', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '8', '--num-prompts', '32', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=8-num_prompts=32', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=8-num_prompts=32/run=0.json
+(MainProcess) INFO 12-28 04:01:10 [utils.py:88] Sampling input_len from [6561, 8185] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     32
+Failed requests:                         0
+Maximum request concurrency:             8
+Benchmark duration (s):                  24.19
+Total input tokens:                      237656
+Total generated tokens:                  29802
+Request throughput (req/s):              1.32
+Output token throughput (tok/s):         1232.22
+Peak output token throughput (tok/s):    1504.00
+Peak concurrent requests:                12.00
+Total token throughput (tok/s):          11058.53
+---------------Time to First Token----------------
+Mean TTFT (ms):                          228.92
+Median TTFT (ms):                        146.68
+P50 TTFT (ms):                           146.68
+P90 TTFT (ms):                           509.95
+P99 TTFT (ms):                           733.30
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.95
+Median TPOT (ms):                        5.99
+P50 TPOT (ms):                           5.99
+P90 TPOT (ms):                           6.24
+P99 TPOT (ms):                           6.30
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.95
+Median ITL (ms):                         5.36
+P50 ITL (ms):                            5.36
+P90 ITL (ms):                            5.55
+P99 ITL (ms):                            8.23
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          5768.59
+Median E2EL (ms):                        5758.10
+P50 E2EL (ms):                           5758.10
+P90 E2EL (ms):                           6409.84
+P99 E2EL (ms):                           6618.73
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 7373, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 16, 'num_prompts': 64}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '7373', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '16', '--num-prompts', '64', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=16-num_prompts=64', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=16-num_prompts=64/run=0.json
+(MainProcess) INFO 12-28 04:01:52 [utils.py:88] Sampling input_len from [6561, 8185] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     64
+Failed requests:                         0
+Maximum request concurrency:             16
+Benchmark duration (s):                  27.83
+Total input tokens:                      475964
+Total generated tokens:                  59086
+Request throughput (req/s):              2.30
+Output token throughput (tok/s):         2123.36
+Peak output token throughput (tok/s):    2880.00
+Peak concurrent requests:                24.00
+Total token throughput (tok/s):          19227.97
+---------------Time to First Token----------------
+Mean TTFT (ms):                          323.57
+Median TTFT (ms):                        148.75
+P50 TTFT (ms):                           148.75
+P90 TTFT (ms):                           948.30
+P99 TTFT (ms):                           1372.78
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          6.82
+Median TPOT (ms):                        6.97
+P50 TPOT (ms):                           6.97
+P90 TPOT (ms):                           7.28
+P99 TPOT (ms):                           7.68
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           6.83
+Median ITL (ms):                         5.58
+P50 ITL (ms):                            5.58
+P90 ITL (ms):                            5.97
+P99 ITL (ms):                            97.85
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          6622.50
+Median E2EL (ms):                        6655.47
+P50 E2EL (ms):                           6655.47
+P90 E2EL (ms):                           7407.70
+P99 E2EL (ms):                           8172.41
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 7373, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 32, 'num_prompts': 128}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '7373', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '32', '--num-prompts', '128', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=32-num_prompts=128', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=32-num_prompts=128/run=0.json
+(MainProcess) INFO 12-28 04:02:38 [utils.py:88] Sampling input_len from [6561, 8185] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     128
+Failed requests:                         0
+Maximum request concurrency:             32
+Benchmark duration (s):                  36.01
+Total input tokens:                      948465
+Total generated tokens:                  117553
+Request throughput (req/s):              3.55
+Output token throughput (tok/s):         3264.37
+Peak output token throughput (tok/s):    5061.00
+Peak concurrent requests:                42.00
+Total token throughput (tok/s):          29602.61
+---------------Time to First Token----------------
+Mean TTFT (ms):                          522.81
+Median TTFT (ms):                        219.24
+P50 TTFT (ms):                           219.24
+P90 TTFT (ms):                           1748.78
+P99 TTFT (ms):                           2707.90
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          8.89
+Median TPOT (ms):                        9.08
+P50 TPOT (ms):                           9.08
+P90 TPOT (ms):                           9.97
+P99 TPOT (ms):                           10.44
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           8.92
+Median ITL (ms):                         6.39
+P50 ITL (ms):                            6.39
+P90 ITL (ms):                            6.93
+P99 ITL (ms):                            99.27
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          8704.13
+Median E2EL (ms):                        8623.16
+P50 E2EL (ms):                           8623.16
+P90 E2EL (ms):                           10412.25
+P99 E2EL (ms):                           11678.63
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 7373, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 64, 'num_prompts': 256}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '7373', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '64', '--num-prompts', '256', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=64-num_prompts=256', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=64-num_prompts=256/run=0.json
+(MainProcess) INFO 12-28 04:03:37 [utils.py:88] Sampling input_len from [6561, 8185] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     256
+Failed requests:                         0
+Maximum request concurrency:             64
+Benchmark duration (s):                  53.41
+Total input tokens:                      1888546
+Total generated tokens:                  235887
+Request throughput (req/s):              4.79
+Output token throughput (tok/s):         4416.75
+Peak output token throughput (tok/s):    8064.00
+Peak concurrent requests:                77.00
+Total token throughput (tok/s):          39777.92
+---------------Time to First Token----------------
+Mean TTFT (ms):                          901.05
+Median TTFT (ms):                        251.86
+P50 TTFT (ms):                           251.86
+P90 TTFT (ms):                           3387.51
+P99 TTFT (ms):                           5336.95
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          12.97
+Median TPOT (ms):                        13.38
+P50 TPOT (ms):                           13.38
+P90 TPOT (ms):                           15.06
+P99 TPOT (ms):                           16.49
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           13.00
+Median ITL (ms):                         8.01
+P50 ITL (ms):                            8.01
+P90 ITL (ms):                            8.61
+P99 ITL (ms):                            100.72
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          12869.67
+Median E2EL (ms):                        12589.62
+P50 E2EL (ms):                           12589.62
+P90 E2EL (ms):                           16000.54
+P99 E2EL (ms):                           18582.45
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 7373, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 128, 'num_prompts': 512}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '7373', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '128', '--num-prompts', '512', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=128-num_prompts=512', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=128-num_prompts=512/run=0.json
+(MainProcess) INFO 12-28 04:05:02 [utils.py:88] Sampling input_len from [6561, 8185] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     512
+Failed requests:                         0
+Maximum request concurrency:             128
+Benchmark duration (s):                  88.34
+Total input tokens:                      3774883
+Total generated tokens:                  472791
+Request throughput (req/s):              5.80
+Output token throughput (tok/s):         5351.84
+Peak output token throughput (tok/s):    10880.00
+Peak concurrent requests:                141.00
+Total token throughput (tok/s):          48082.29
+---------------Time to First Token----------------
+Mean TTFT (ms):                          1661.90
+Median TTFT (ms):                        321.08
+P50 TTFT (ms):                           321.08
+P90 TTFT (ms):                           6799.76
+P99 TTFT (ms):                           10787.80
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          21.45
+Median TPOT (ms):                        22.44
+P50 TPOT (ms):                           22.44
+P90 TPOT (ms):                           24.89
+P99 TPOT (ms):                           26.83
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           21.52
+Median ITL (ms):                         11.91
+P50 ITL (ms):                            11.91
+P90 ITL (ms):                            93.90
+P99 ITL (ms):                            102.70
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          21513.30
+Median E2EL (ms):                        21576.61
+P50 E2EL (ms):                           21576.61
+P90 E2EL (ms):                           27860.98
+P99 E2EL (ms):                           32266.93
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 7373, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 256, 'num_prompts': 1024}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '7373', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '256', '--num-prompts', '1024', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=256-num_prompts=1024', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=256-num_prompts=1024/run=0.json
+(MainProcess) INFO 12-28 04:07:16 [utils.py:88] Sampling input_len from [6561, 8185] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     1024
+Failed requests:                         0
+Maximum request concurrency:             256
+Benchmark duration (s):                  152.88
+Total input tokens:                      7555671
+Total generated tokens:                  943669
+Request throughput (req/s):              6.70
+Output token throughput (tok/s):         6172.44
+Peak output token throughput (tok/s):    13985.00
+Peak concurrent requests:                277.00
+Total token throughput (tok/s):          55593.27
+---------------Time to First Token----------------
+Mean TTFT (ms):                          3262.74
+Median TTFT (ms):                        533.87
+P50 TTFT (ms):                           533.87
+P90 TTFT (ms):                           13600.46
+P99 TTFT (ms):                           21977.42
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          37.03
+Median TPOT (ms):                        39.00
+P50 TPOT (ms):                           39.00
+P90 TPOT (ms):                           42.71
+P99 TPOT (ms):                           44.53
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           37.11
+Median ITL (ms):                         18.67
+P50 ITL (ms):                            18.67
+P90 ITL (ms):                            100.68
+P99 ITL (ms):                            106.12
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          37425.90
+Median E2EL (ms):                        37069.51
+P50 E2EL (ms):                           37069.51
+P90 E2EL (ms):                           50324.82
+P99 E2EL (ms):                           60108.57
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 7373, 'random_output_len': 922, 'random_range_ratio': 0.11, 'max_concurrency': 512, 'num_prompts': 1024}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '7373', '--random-output-len', '922', '--random-range-ratio', '0.11', '--max-concurrency', '512', '--num-prompts', '1024', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=512-num_prompts=1024', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=7373-random_output_len=922-random_range_ratio=0.11-max_concurrency=512-num_prompts=1024/run=0.json
+(MainProcess) INFO 12-28 04:11:06 [utils.py:88] Sampling input_len from [6561, 8185] and output_len from [820, 1024]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     1024
+Failed requests:                         0
+Maximum request concurrency:             512
+Benchmark duration (s):                  143.99
+Total input tokens:                      7555671
+Total generated tokens:                  943669
+Request throughput (req/s):              7.11
+Output token throughput (tok/s):         6553.70
+Peak output token throughput (tok/s):    15761.00
+Peak concurrent requests:                530.00
+Total token throughput (tok/s):          59027.17
+---------------Time to First Token----------------
+Mean TTFT (ms):                          12721.56
+Median TTFT (ms):                        3314.40
+P50 TTFT (ms):                           3314.40
+P90 TTFT (ms):                           38218.60
+P99 TTFT (ms):                           47757.56
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          61.63
+Median TPOT (ms):                        68.80
+P50 TPOT (ms):                           68.80
+P90 TPOT (ms):                           73.96
+P99 TPOT (ms):                           76.13
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           61.64
+Median ITL (ms):                         33.51
+P50 ITL (ms):                            33.51
+P90 ITL (ms):                            111.06
+P99 ITL (ms):                            114.79
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          69461.32
+Median E2EL (ms):                        66483.90
+P50 E2EL (ms):                           66483.90
+P90 E2EL (ms):                           104632.80
+P99 E2EL (ms):                           117921.02
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 7373, 'random_range_ratio': 0.11, 'max_concurrency': 1, 'num_prompts': 32}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '7373', '--random-range-ratio', '0.11', '--max-concurrency', '1', '--num-prompts', '32', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=1-num_prompts=32', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=1-num_prompts=32/run=0.json
+(MainProcess) INFO 12-28 04:14:47 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [6561, 8185]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     32
+Failed requests:                         0
+Maximum request concurrency:             1
+Benchmark duration (s):                  1253.91
+Total input tokens:                      29722
+Total generated tokens:                  238308
+Request throughput (req/s):              0.03
+Output token throughput (tok/s):         190.05
+Peak output token throughput (tok/s):    196.00
+Peak concurrent requests:                2.00
+Total token throughput (tok/s):          213.76
+---------------Time to First Token----------------
+Mean TTFT (ms):                          31.89
+Median TTFT (ms):                        31.87
+P50 TTFT (ms):                           31.87
+P90 TTFT (ms):                           33.35
+P99 TTFT (ms):                           34.75
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.26
+Median TPOT (ms):                        5.26
+P50 TPOT (ms):                           5.26
+P90 TPOT (ms):                           5.28
+P99 TPOT (ms):                           5.31
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.26
+Median ITL (ms):                         5.23
+P50 ITL (ms):                            5.23
+P90 ITL (ms):                            5.41
+P99 ITL (ms):                            6.44
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          39184.34
+Median E2EL (ms):                        39538.51
+P50 E2EL (ms):                           39538.51
+P90 E2EL (ms):                           42238.20
+P99 E2EL (ms):                           42847.85
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 7373, 'random_range_ratio': 0.11, 'max_concurrency': 2, 'num_prompts': 32}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '7373', '--random-range-ratio', '0.11', '--max-concurrency', '2', '--num-prompts', '32', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=2-num_prompts=32', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=2-num_prompts=32/run=0.json
+(MainProcess) INFO 12-28 04:35:57 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [6561, 8185]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     32
+Failed requests:                         0
+Maximum request concurrency:             2
+Benchmark duration (s):                  634.28
+Total input tokens:                      29722
+Total generated tokens:                  238308
+Request throughput (req/s):              0.05
+Output token throughput (tok/s):         375.71
+Peak output token throughput (tok/s):    388.00
+Peak concurrent requests:                3.00
+Total token throughput (tok/s):          422.57
+---------------Time to First Token----------------
+Mean TTFT (ms):                          36.47
+Median TTFT (ms):                        35.13
+P50 TTFT (ms):                           35.13
+P90 TTFT (ms):                           37.46
+P99 TTFT (ms):                           57.77
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.27
+Median TPOT (ms):                        5.27
+P50 TPOT (ms):                           5.27
+P90 TPOT (ms):                           5.31
+P99 TPOT (ms):                           5.33
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.27
+Median ITL (ms):                         5.24
+P50 ITL (ms):                            5.24
+P90 ITL (ms):                            5.39
+P99 ITL (ms):                            6.72
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          39261.20
+Median E2EL (ms):                        39603.55
+P50 E2EL (ms):                           39603.55
+P90 E2EL (ms):                           42292.05
+P99 E2EL (ms):                           42958.94
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 7373, 'random_range_ratio': 0.11, 'max_concurrency': 4, 'num_prompts': 32}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '7373', '--random-range-ratio', '0.11', '--max-concurrency', '4', '--num-prompts', '32', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=4-num_prompts=32', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=4-num_prompts=32/run=0.json
+(MainProcess) INFO 12-28 04:46:46 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [6561, 8185]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     32
+Failed requests:                         0
+Maximum request concurrency:             4
+Benchmark duration (s):                  326.27
+Total input tokens:                      29722
+Total generated tokens:                  238308
+Request throughput (req/s):              0.10
+Output token throughput (tok/s):         730.39
+Peak output token throughput (tok/s):    764.00
+Peak concurrent requests:                6.00
+Total token throughput (tok/s):          821.49
+---------------Time to First Token----------------
+Mean TTFT (ms):                          41.19
+Median TTFT (ms):                        35.83
+P50 TTFT (ms):                           35.83
+P90 TTFT (ms):                           37.95
+P99 TTFT (ms):                           92.86
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.36
+Median TPOT (ms):                        5.36
+P50 TPOT (ms):                           5.36
+P90 TPOT (ms):                           5.41
+P99 TPOT (ms):                           5.41
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.36
+Median ITL (ms):                         5.33
+P50 ITL (ms):                            5.33
+P90 ITL (ms):                            5.49
+P99 ITL (ms):                            6.46
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          39987.70
+Median E2EL (ms):                        40362.02
+P50 E2EL (ms):                           40362.02
+P90 E2EL (ms):                           43149.07
+P99 E2EL (ms):                           43726.16
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 7373, 'random_range_ratio': 0.11, 'max_concurrency': 8, 'num_prompts': 32}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '7373', '--random-range-ratio', '0.11', '--max-concurrency', '8', '--num-prompts', '32', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=8-num_prompts=32', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=8-num_prompts=32/run=0.json
+(MainProcess) INFO 12-28 04:52:28 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [6561, 8185]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     32
+Failed requests:                         0
+Maximum request concurrency:             8
+Benchmark duration (s):                  177.80
+Total input tokens:                      29722
+Total generated tokens:                  238308
+Request throughput (req/s):              0.18
+Output token throughput (tok/s):         1340.31
+Peak output token throughput (tok/s):    1485.00
+Peak concurrent requests:                10.00
+Total token throughput (tok/s):          1507.48
+---------------Time to First Token----------------
+Mean TTFT (ms):                          60.21
+Median TTFT (ms):                        37.49
+P50 TTFT (ms):                           37.49
+P90 TTFT (ms):                           142.84
+P99 TTFT (ms):                           143.48
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.65
+Median TPOT (ms):                        5.70
+P50 TPOT (ms):                           5.70
+P90 TPOT (ms):                           5.80
+P99 TPOT (ms):                           5.80
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.65
+Median ITL (ms):                         5.58
+P50 ITL (ms):                            5.58
+P90 ITL (ms):                            6.73
+P99 ITL (ms):                            7.09
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          42157.70
+Median E2EL (ms):                        42655.49
+P50 E2EL (ms):                           42655.49
+P90 E2EL (ms):                           45247.91
+P99 E2EL (ms):                           46424.45
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 7373, 'random_range_ratio': 0.11, 'max_concurrency': 16, 'num_prompts': 64}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '7373', '--random-range-ratio', '0.11', '--max-concurrency', '16', '--num-prompts', '64', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=16-num_prompts=64', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=16-num_prompts=64/run=0.json
+(MainProcess) INFO 12-28 04:55:42 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [6561, 8185]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     64
+Failed requests:                         0
+Maximum request concurrency:             16
+Benchmark duration (s):                  180.80
+Total input tokens:                      59524
+Total generated tokens:                  472501
+Request throughput (req/s):              0.35
+Output token throughput (tok/s):         2613.43
+Peak output token throughput (tok/s):    2848.00
+Peak concurrent requests:                20.00
+Total token throughput (tok/s):          2942.66
+---------------Time to First Token----------------
+Mean TTFT (ms):                          76.16
+Median TTFT (ms):                        37.33
+P50 TTFT (ms):                           37.33
+P90 TTFT (ms):                           227.73
+P99 TTFT (ms):                           256.86
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          5.75
+Median TPOT (ms):                        5.77
+P50 TPOT (ms):                           5.77
+P90 TPOT (ms):                           5.79
+P99 TPOT (ms):                           5.80
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           5.75
+Median ITL (ms):                         5.70
+P50 ITL (ms):                            5.70
+P90 ITL (ms):                            5.94
+P99 ITL (ms):                            7.03
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          42534.12
+Median E2EL (ms):                        42374.54
+P50 E2EL (ms):                           42374.54
+P90 E2EL (ms):                           45686.43
+P99 E2EL (ms):                           46665.48
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 7373, 'random_range_ratio': 0.11, 'max_concurrency': 32, 'num_prompts': 128}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '7373', '--random-range-ratio', '0.11', '--max-concurrency', '32', '--num-prompts', '128', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=32-num_prompts=128', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=32-num_prompts=128/run=0.json
+(MainProcess) INFO 12-28 04:58:59 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [6561, 8185]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     128
+Failed requests:                         0
+Maximum request concurrency:             32
+Benchmark duration (s):                  195.56
+Total input tokens:                      118610
+Total generated tokens:                  940081
+Request throughput (req/s):              0.65
+Output token throughput (tok/s):         4807.13
+Peak output token throughput (tok/s):    5216.00
+Peak concurrent requests:                37.00
+Total token throughput (tok/s):          5413.65
+---------------Time to First Token----------------
+Mean TTFT (ms):                          106.60
+Median TTFT (ms):                        39.26
+P50 TTFT (ms):                           39.26
+P90 TTFT (ms):                           360.55
+P99 TTFT (ms):                           448.49
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          6.34
+Median TPOT (ms):                        6.34
+P50 TPOT (ms):                           6.34
+P90 TPOT (ms):                           6.42
+P99 TPOT (ms):                           6.43
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           6.34
+Median ITL (ms):                         6.26
+P50 ITL (ms):                            6.26
+P90 ITL (ms):                            6.51
+P99 ITL (ms):                            7.99
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          46659.60
+Median E2EL (ms):                        46505.92
+P50 E2EL (ms):                           46505.92
+P90 E2EL (ms):                           50651.22
+P99 E2EL (ms):                           52088.97
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 7373, 'random_range_ratio': 0.11, 'max_concurrency': 64, 'num_prompts': 256}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '7373', '--random-range-ratio', '0.11', '--max-concurrency', '64', '--num-prompts', '256', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=64-num_prompts=256', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=64-num_prompts=256/run=0.json
+(MainProcess) INFO 12-28 05:02:32 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [6561, 8185]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     256
+Failed requests:                         0
+Maximum request concurrency:             64
+Benchmark duration (s):                  245.17
+Total input tokens:                      236163
+Total generated tokens:                  1886337
+Request throughput (req/s):              1.04
+Output token throughput (tok/s):         7693.84
+Peak output token throughput (tok/s):    8763.00
+Peak concurrent requests:                72.00
+Total token throughput (tok/s):          8657.09
+---------------Time to First Token----------------
+Mean TTFT (ms):                          163.15
+Median TTFT (ms):                        46.95
+P50 TTFT (ms):                           46.95
+P90 TTFT (ms):                           542.65
+P99 TTFT (ms):                           812.51
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          7.78
+Median TPOT (ms):                        7.83
+P50 TPOT (ms):                           7.83
+P90 TPOT (ms):                           7.88
+P99 TPOT (ms):                           7.91
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           7.78
+Median ITL (ms):                         7.57
+P50 ITL (ms):                            7.57
+P90 ITL (ms):                            8.32
+P99 ITL (ms):                            11.48
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          57471.03
+Median E2EL (ms):                        57488.15
+P50 E2EL (ms):                           57488.15
+P90 E2EL (ms):                           63293.30
+P99 E2EL (ms):                           64434.15
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 7373, 'random_range_ratio': 0.11, 'max_concurrency': 128, 'num_prompts': 512}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '7373', '--random-range-ratio', '0.11', '--max-concurrency', '128', '--num-prompts', '512', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=128-num_prompts=512', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=128-num_prompts=512/run=0.json
+(MainProcess) INFO 12-28 05:06:56 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [6561, 8185]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     512
+Failed requests:                         0
+Maximum request concurrency:             128
+Benchmark duration (s):                  337.39
+Total input tokens:                      472050
+Total generated tokens:                  3780788
+Request throughput (req/s):              1.52
+Output token throughput (tok/s):         11205.85
+Peak output token throughput (tok/s):    13312.00
+Peak concurrent requests:                139.00
+Total token throughput (tok/s):          12604.96
+---------------Time to First Token----------------
+Mean TTFT (ms):                          277.15
+Median TTFT (ms):                        66.61
+P50 TTFT (ms):                           66.61
+P90 TTFT (ms):                           1009.18
+P99 TTFT (ms):                           1561.27
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          10.81
+Median TPOT (ms):                        10.89
+P50 TPOT (ms):                           10.89
+P90 TPOT (ms):                           11.01
+P99 TPOT (ms):                           11.07
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           10.81
+Median ITL (ms):                         10.70
+P50 ITL (ms):                            10.70
+P90 ITL (ms):                            11.32
+P99 ITL (ms):                            21.97
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          80084.03
+Median E2EL (ms):                        80057.85
+P50 E2EL (ms):                           80057.85
+P90 E2EL (ms):                           87945.21
+P99 E2EL (ms):                           90044.04
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 7373, 'random_range_ratio': 0.11, 'max_concurrency': 256, 'num_prompts': 1024}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '7373', '--random-range-ratio', '0.11', '--max-concurrency', '256', '--num-prompts', '1024', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=256-num_prompts=1024', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=256-num_prompts=1024/run=0.json
+(MainProcess) INFO 12-28 05:12:55 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [6561, 8185]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     1024
+Failed requests:                         0
+Maximum request concurrency:             256
+Benchmark duration (s):                  506.11
+Total input tokens:                      944841
+Total generated tokens:                  7546304
+Request throughput (req/s):              2.02
+Output token throughput (tok/s):         14910.37
+Peak output token throughput (tok/s):    18176.00
+Peak concurrent requests:                267.00
+Total token throughput (tok/s):          16777.23
+---------------Time to First Token----------------
+Mean TTFT (ms):                          499.44
+Median TTFT (ms):                        93.11
+P50 TTFT (ms):                           93.11
+P90 TTFT (ms):                           2005.37
+P99 TTFT (ms):                           2947.33
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          16.39
+Median TPOT (ms):                        16.54
+P50 TPOT (ms):                           16.54
+P90 TPOT (ms):                           16.76
+P99 TPOT (ms):                           16.96
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           16.39
+Median ITL (ms):                         16.09
+P50 ITL (ms):                            16.09
+P90 ITL (ms):                            17.49
+P99 ITL (ms):                            35.42
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          121246.41
+Median E2EL (ms):                        120631.70
+P50 E2EL (ms):                           120631.70
+P90 E2EL (ms):                           133822.48
+P99 E2EL (ms):                           137440.31
+==================================================
+[END BENCHMARK]
+
+[BEGIN BENCHMARK]
+Benchmark overrides: {'random_input_len': 922, 'random_output_len': 7373, 'random_range_ratio': 0.11, 'max_concurrency': 512, 'num_prompts': 1024}
+Run Number: 0
+Benchmark command: ['vllm', 'bench', 'serve', '--backend', 'vllm', '--base-url', 'http://127.0.0.1:8000', '--model', 'Qwen/Qwen3.5-35B-A3B-FP8', '--dataset-name', 'random', '--ignore-eos', '--temperature', '0', '--seed', '42', '--request-rate', 'inf', '--metric-percentiles', '50,90,99', '--random-input-len', '922', '--random-output-len', '7373', '--random-range-ratio', '0.11', '--max-concurrency', '512', '--num-prompts', '1024', '--percentile-metrics', 'ttft,tpot,itl,e2el', '--save-result', '--result-dir', 'results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=512-num_prompts=1024', '--result-filename', 'run=0.json']
+Output file: results/ironwood-sweep/BENCH--random_input_len=922-random_output_len=7373-random_range_ratio=0.11-max_concurrency=512-num_prompts=1024/run=0.json
+(MainProcess) INFO 12-28 05:21:51 [utils.py:88] Sampling input_len from [820, 1024] and output_len from [6561, 8185]
+Skipping endpoint ready check.
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+============ Serving Benchmark Result ============
+Successful requests:                     1024
+Failed requests:                         0
+Maximum request concurrency:             512
+Benchmark duration (s):                  437.58
+Total input tokens:                      944841
+Total generated tokens:                  7546304
+Request throughput (req/s):              2.34
+Output token throughput (tok/s):         17245.43
+Peak output token throughput (tok/s):    21888.00
+Peak concurrent requests:                526.00
+Total token throughput (tok/s):          19404.66
+---------------Time to First Token----------------
+Mean TTFT (ms):                          1723.19
+Median TTFT (ms):                        219.89
+P50 TTFT (ms):                           219.89
+P90 TTFT (ms):                           5015.26
+P99 TTFT (ms):                           6093.53
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          28.11
+Median TPOT (ms):                        28.34
+P50 TPOT (ms):                           28.34
+P90 TPOT (ms):                           28.80
+P99 TPOT (ms):                           28.94
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           28.10
+Median ITL (ms):                         27.75
+P50 ITL (ms):                            27.75
+P90 ITL (ms):                            31.46
+P99 ITL (ms):                            54.66
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          208780.57
+Median E2EL (ms):                        207031.73
+P50 E2EL (ms):                           207031.73
+P90 E2EL (ms):                           229906.50
+P99 E2EL (ms):                           237483.56
+==================================================
+[END BENCHMARK]
+
+[END SERVER]
+Experiment has been saved at: results/ironwood-sweep
+Summary rows: 30
+2026-12-28T05:29:28+00:00

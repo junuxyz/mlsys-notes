@@ -1,0 +1,38 @@
+# Ironwood startup with --max-num-seqs 128 (separate from the 512-sequence sweep).
+# Selected lines from the API server, engine and worker TP0_EP0.
+# Process IDs, local paths, hostnames and repeated worker messages are omitted.
+# vllm-torchtpu 10e18cc454c121c8a3f1558391a458984d3fc34e
+vllm serve Qwen/Qwen3.5-35B-A3B-FP8 --host 127.0.0.1 --tensor-parallel-size 8 --enable-expert-parallel --kv-cache-dtype fp8 --attention-backend CUSTOM --max-model-len 16384 --max-num-batched-tokens 8192 --max-num-seqs 128 --gpu-memory-utilization 0.9 --no-enable-prefix-caching --block-size 256 --limit-mm-per-prompt '{"image":0,"video":0}' --default-chat-template-kwargs '{"enable_thinking":false}'
+I0000 00:00:1798427742.749448 libtpu_version.cc:63] Setting libtpu version to: 0.0.50
+(APIServer) INFO 12-28 03:16:03 [startup.py:38]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.34.0
+(APIServer) INFO 12-28 03:16:03 [startup.py:96] non-default args: {'model_tag': 'Qwen/Qwen3.5-35B-A3B-FP8', 'default_chat_template_kwargs': {'enable_thinking': False}, 'host': '127.0.0.1', 'model': 'Qwen/Qwen3.5-35B-A3B-FP8', 'max_model_len': 16384, 'attention_backend': 'CUSTOM', 'tensor_parallel_size': 8, 'enable_expert_parallel': True, 'block_size': 256, 'gpu_memory_utilization': 0.9, 'kv_cache_dtype': 'fp8', 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 0, 'video': 0}, 'max_num_batched_tokens': 8192, 'max_num_seqs': 128}
+(APIServer) INFO 12-28 03:16:17 [utils.py:419] Using LBNHC KV cache layout.
+(APIServer) INFO 12-28 03:16:17 [tpu_platform.py:2110] Using token paddings: [16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192]
+(Worker_TP0_EP0) INFO 12-28 03:16:49 [tpu_runner.py:7077] Loading model from scratch...
+(Worker_TP0_EP0) INFO 12-28 03:16:53 [default_loader.py:518] EP weight filter: ep_size=8, ep_rank=0, loading 32/256 experts
+(Worker_TP0_EP0) INFO 12-28 03:16:57 [default_loader.py:543] Loading weights took 3.90 seconds
+(Worker_TP0_EP0) INFO 12-28 03:16:58 [tpu_runner.py:7546] Attn layer census (role, impl, width_before_init, width_after_init, head_size) -> count: {('target', 'PallasBatchedRPAAttentionBackendImpl', 1, 1, 256): 10} | draft names known=0
+(Worker_TP0_EP0) INFO 12-28 03:16:58 [tpu_block_size_utils.py:498] TPU block_size derivation path: backend=CUSTOM -> backend_supported_kernel_block_sizes=[128, 256] -> input_block_size=256 -> mamba_raw_state_bytes=274432 -> mamba_required_state_bytes=278528 -> fa_pool_row(tokens=1, raw_payload_per_token=512 + layout_padding=512 -> physical_bytes=1024) -> mamba_fit_block_size=272 -> user_block_size_floor=256 -> backend_min_page_size=16 -> final_block_size=384 (source=mamba_state_fit).
+(Worker_TP0_EP0) INFO 12-28 03:16:58 [tpu_block_size_utils.py:521] TPU block_slot derivation path: final_block_size=384 -> fa_raw_payload_slot_bytes=196608 -> fa_layout_padding_slot_bytes=196608 -> fa_physical_slot_bytes=393216 -> cache_slot_bytes=393216 -> mamba_layout_padding_bytes=4096 -> mamba_slot_tail_padding_bytes=114688 -> mamba_slot_padding_bytes=118784 -> fa_slot_tail_padding_bytes=0.
+(Worker_TP0_EP0) INFO 12-28 03:16:58 [tpu_block_size_utils.py:565] Adjusting TPU FA block_size for CUSTOM: 256 -> 384, block_size_source=mamba_state_fit, supported_kernel_block_sizes=[128, 256].
+(Worker_TP0_EP0) INFO 12-28 03:16:58 [tpu_platform.py:1919] Using KV cache block size: 384
+(Worker_TP0_EP0) WARNING 12-28 03:16:58 [kv_cache_manager.py:309] KV cache pages are 2.00x larger than num_kv_heads=1 at head_size=256 with dtype torch.float8_e4m3fn requires: the CUSTOM layout pads head_size to a whole 128-lane register and the K/V vectors to a whole 32-bit word, so HBM use exceeds a shape-and-dtype estimate. Where head_size is a multiple of 128, lowering tensor parallelism (more KV heads per rank) or enabling attention data parallelism avoids it.
+(Worker_TP0_EP0) INFO 12-28 03:17:21 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (8192, 8192)
+(Worker_TP0_EP0) INFO 12-28 03:19:53 [tpu_worker.py:847] Memory statistics | total_hbm_limit_gb=94.74GiB | total_hbm_limit_cap_gb=85.26GiB | total_hbm_used_gb=4.41GiB | kv_connector_hbm_reserve_gb=0.0GiB | lora_slot_write_hbm_gb=0.0GiB | pp_handoff_hbm_reserve_gb=0.0GiB | routed_experts_hbm_reserve_gb=0.0GiB | megakernel_hbm_reserve_gb=0.0GiB | draft_step_hbm_reserve_gb=0.0GiB | draft_probs_hbm_reserve_gb=0.0GiB | encoder_rows_hbm_reserve_gb=0.0GiB | pcp_streaming_hbm_reserve_gb=0.0GiB | total_hbm_avail_gb=80.85GiB | profile_run=ran
+(EngineCore) INFO 12-28 03:19:53 [kv_cache_utils.py:1168] TPU KV cache size: 7,863,607 tokens, Maximum concurrency for 16,384 tokens per request: 479.96x
+(Worker_TP0_EP0) INFO 12-28 03:19:54 [kv_cache_manager.py:1911] TPU KV cache layout summary:
+(Worker_TP0_EP0) INFO 12-28 03:19:54 [kv_cache_manager.py:1911]   num_blocks=22078 num_groups=4 num_raw_tensors=10
+(Worker_TP0_EP0) INFO 12-28 03:19:54 [kv_cache_manager.py:1911]   raw[0]: shape=(66234, 128, 1, 4, 256) dtype=torch.float8_e4m3fn numel=8681422848 nbytes=8681422848
+(Worker_TP0_EP0) INFO 12-28 03:20:23 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (16, 16)
+(Worker_TP0_EP0) INFO 12-28 03:21:13 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (32, 32)
+(Worker_TP0_EP0) INFO 12-28 03:21:58 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (64, 64)
+(Worker_TP0_EP0) INFO 12-28 03:22:46 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (128, 128)
+(Worker_TP0_EP0) INFO 12-28 03:23:38 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (256, 256)
+(Worker_TP0_EP0) INFO 12-28 03:24:28 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (512, 512)
+(Worker_TP0_EP0) INFO 12-28 03:25:19 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (1024, 1024)
+(Worker_TP0_EP0) INFO 12-28 03:26:13 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (2048, 2048)
+(Worker_TP0_EP0) INFO 12-28 03:27:08 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (4096, 4096)
+(Worker_TP0_EP0) INFO 12-28 03:28:03 [tpu_compiler.py:1564] [TpuCompilerAdaptor] Compiling FX graph for range (8192, 8192)
+(EngineCore) INFO 12-28 03:29:16 [core.py:451] init engine (profile, create kv cache, warmup model) took 737.46 s (compilation: 552.03 s)
+(APIServer) INFO 12-28 03:29:20 [entry.py:139] Starting vLLM server on http://127.0.0.1:8000
+INFO:     Application startup complete.
