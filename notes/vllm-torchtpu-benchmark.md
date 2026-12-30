@@ -394,7 +394,7 @@ For example, say we get an OSL of 11 tokens from a request, and 9 of the 10 gaps
 
 ![InferenceX lists inter-token latency as another name for time per output token.](../assets/notes/vllm-tpu-benchmarking/excerpt-inferencex.png)
 
-*InferenceX documentation*
+*[InferenceX documentation](https://inferencex.semianalysis.com/glossary/time-per-output-token)*
 
 If we look at SemiAnalysis InferenceX first, even though they describe TPOT and ITL as interchangeable in their documentation (at least based on today's commit), their own synthetic benchmark implementation differentiates ITL and TPOT.
 
