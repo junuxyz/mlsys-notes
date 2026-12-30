@@ -1,0 +1,36 @@
+/* Tokens and base styles for the figures, matched to theme/style.css so a drawing reads as part of the post. */
+@font-face{font-family:Figtree;font-style:normal;font-weight:300 900;font-display:swap;src:url(../../theme/fonts/figtree-latin.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-style:normal;font-weight:300 900;font-display:swap;src:url(../../theme/fonts/figtree-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{
+  color-scheme:light;
+  --font:Figtree,"Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
+  --t-xs:11px;--t-sm:13px;--t-md:14px;--t-body:16px;--t-lg:20px;
+  --ease:cubic-bezier(.2,.8,.2,1);--d-fast:140ms;
+
+  --ink:oklch(23.3% .0095 286);--ink-2:oklch(45.3% .016 286);--muted:oklch(58.3% .015 286);--faint:oklch(78.5% .011 286);
+  --hair:oklch(94.7% .004 286);--well:oklch(97.4% .0026 286);--stage:oklch(100% 0 0);
+  --accent:oklch(55.5% .185 289);--accent-line:oklch(87.9% .059 295);--accent-wash:oklch(95.6% .022 295);
+
+  /* lines in charts, each with an ink for its words */
+  --blue:oklch(60% .15 252);--blue-ink:oklch(45% .14 252);
+  --teal:oklch(64% .11 186);--teal-ink:oklch(44% .085 186);
+  --amber:oklch(73% .15 66);--amber-ink:oklch(50% .12 58);
+
+  /* the eight devices: hues at one lightness, so none looks more important */
+  --d0:oklch(66% .14 287);--d1:oklch(66% .13 250);--d2:oklch(68% .11 210);--d3:oklch(67% .12 165);
+  --d4:oklch(70% .12 125);--d5:oklch(73% .13 75);--d6:oklch(67% .15 35);--d7:oklch(65% .15 345);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+html.embedded,html.embedded body{overflow:hidden}
+body{font:400 var(--t-body)/1.55 var(--font);color:var(--ink);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+.plate{padding:16px 2px 6px}
+svg{display:block;overflow:visible}
+svg text{font-family:var(--font);fill:currentColor}
+.halo{paint-order:stroke;stroke:var(--stage);stroke-width:5px;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+::selection{background:var(--accent-wash)}
+/* until a figure scrolls into view its marks wait out of sight, see entrance() */
+html.entering [data-enter]{opacity:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

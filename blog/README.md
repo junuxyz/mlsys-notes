@@ -1,38 +1,49 @@
 # mlsys-notes blog
 
-A static blog for the published notes in this repository, using a Minima-based layout. Theme attribution and license terms are in `THIRD_PARTY_NOTICES.md`.
+A static site built from the Markdown in this repository. The Markdown files are never changed.
 
-## Run locally
+## Run
 
-Requires Node.js 22 or newer.
+Needs Node.js 22.12 or newer. Run from the repository root or `blog/`.
 
 ```sh
-npm --prefix blog ci
-npm --prefix blog run dev
+npm run dev      # http://127.0.0.1:4321, or PORT=4500 npm run dev
+npm run build    # writes blog/dist/, ready for any static host
 ```
 
-Open http://127.0.0.1:4321. After editing a source file, run `npm --prefix blog run build` and refresh the browser. Set `PORT` to choose another local port.
-
-## Published content
-
-The build includes nonempty Markdown articles under `notes/` that are linked from the repository README. Project and lab pages, other notes, and drafts are excluded from the article list and generated article assets. `posts.json` sets optional article URLs, titles, topics, and dates. An entry with `"unpublished": true` is excluded even if the README links to it.
-
-To use an existing article image in shared-link previews, set `"thumbnail"` in `posts.json` to its repository-relative path. Articles without a thumbnail have text-only previews.
-
-Articles appear newest first on the homepage and in the archive. Dates come from the first Git commit that added each file, following renames. Set `"date": "YYYY-MM-DD"` in a `posts.json` entry to use a specific publication date. The build needs full Git history.
-
-The homepage introduction and About page come from the repository README. `site.json` contains the site title, repository URL, and source branch. Article links, styles, and images use relative URLs so the same build works at `/mlsys-notes/`.
-
-Markdown supports math, code highlighting, tables, heading links, Obsidian image embeds, and note callouts such as `> [!NOTE]`. Referenced images and PDFs are copied into the output. Missing images produce a build warning. Embedded HTML is retained, so review article sources before publishing.
+The dev server renders pages on demand and reloads the page you are reading when its note is saved. Restart it after changing `build.mjs`, `code-blocks.mjs` or `serve.mjs`.
 
 ## Publish
 
-```sh
-npm --prefix blog run build
-```
+Every push to `main` that touches the notes, the blog or the README runs `.github/workflows/blog.yml`, which builds the site and deploys it to https://junupark.xyz/mlsys-notes/. Links are relative, so the same build works at any path.
 
-The output is `blog/dist/`. The GitHub Actions workflow builds pull requests and deploys changes on `main` to GitHub Pages.
+1. Write a nonempty `.md` file under `notes/`. The dev server shows it, labeled **Unpublished**.
+2. Link it from the repository README. Only linked notes are in the build.
+3. Add an entry to `posts.json` to choose its URL, title, topic, `date` or `thumbnail` (the picture in link previews), or to use figures and flag cards. `"unpublished": true` keeps a linked note out.
 
-In the repository's **Settings > Pages**, select **GitHub Actions** as the publishing source. Leave the repository's custom domain empty. The account site already uses `junupark.xyz`, so the project site inherits it at https://junupark.xyz/mlsys-notes/. Do not add a `CNAME` file to this project.
+Posts are listed newest first. Without a `date`, the date is the commit that added the note, so the build needs the full Git history. The home page introduction and the About page come from the repository README. `site.json` holds the site title and addresses. The Actions variable `GOATCOUNTER_SITE` turns on visit counts.
 
-Only `blog/dist/` is uploaded for hosting. Dependencies and generated files are ignored by Git.
+## Write
+
+| In the note | On the page |
+|---|---|
+| `![what it shows\|640](file.png)` | An image 640 px wide. The width is optional. |
+| A line of italics right below an image | Its caption |
+| `> [!NOTE]` or `> **Note: Title**` | A callout. Tip, Important, Warning and Caution work too. |
+| `Source: [file.py](url)` next to a code block | The link in the block's title bar |
+| `<!-- figure: name -->` | A figure listed under `figures` in `posts.json` |
+| `<!-- timeline: Load (03:16:49–03:16:58) \| ... -->` ... `<!-- /timeline -->` | A time bar beside the steps it wraps, one label per heading |
+| `<button data-plot="bench-tpot" data-point="8k1k 32 P99">` | A number that points at a run in a line chart |
+
+Obsidian image embeds, heading links and `$math$` work. Links to other notes become links between posts. A missing image becomes a label, and the build prints a warning. HTML in a note is kept as it is.
+
+## Files
+
+- `build.mjs`: finds the notes, renders the Markdown and holds the page templates
+- `serve.mjs`: the dev server
+- `code-blocks.mjs` and `theme/code.js`: code blocks and the cards that explain command flags. The guide is [`design/code-blocks.md`](design/code-blocks.md), shown live at `/design-code-blocks.html` on the dev server
+- `flags/`: the explanations of command flags. A post uses one with `"flags": "flags/<tool>.json"` in `posts.json`
+- `theme/style.css`: the whole look
+- `theme/figure.js` and `theme/timeline.js`: figure heights and the timeline
+- `figures/`: one HTML file per figure on the shared code in `figures/kit/`. The rules are in [`figures/DESIGN.md`](figures/DESIGN.md)
+- `THIRD_PARTY_NOTICES.md`: the licenses of the base theme and the fonts
