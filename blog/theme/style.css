@@ -123,7 +123,7 @@ body:has(.post.h-entry){--measure:780px}
 .note-callout .katex-display{margin:14px 0}
 
 /* ---------- Images ---------- */
-.post-content img{display:block;width:100%;border-radius:var(--radius)}
+.post-content img{display:block;width:100%;height:auto;border-radius:var(--radius)}
 /* two images on one line sit side by side */
 .post-content p:has(>img+img){display:flex;gap:12px;align-items:flex-start}
 .post-content p>img+img,.post-content p>img:has(+img){flex:1 1 0;min-width:0;width:auto}
@@ -140,13 +140,27 @@ body:has(.post.h-entry){--measure:780px}
 
 /* ---------- Figures: each sizes itself to its content, see figure.js ---------- */
 .post-content .viz-figure{margin:28px 0 34px}
-.viz-figure iframe{display:block;width:100%;height:560px;border:0}
+/* Reserve the drawing's space before lazy loading. rows.js measures inside the 2px padding on each side. */
+.viz-figure{container-type:inline-size}
+.viz-figure iframe{display:block;width:100%;height:var(--wide,560px);border:0}
+@container (width < 524px){.viz-figure iframe{height:var(--narrow,560px)}}
+.viz-figure iframe[src$="/tpu-devices.html"]{--wide:230px;--narrow:274px}
+.viz-figure iframe[src$="/tpu-step-budget.html"]{--wide:172px;--narrow:251px}
+.viz-figure iframe[src$="/tpu-block-slot.html"]{--wide:181px;--narrow:239px}
+.viz-figure iframe[src$="/bench-trace.html"]{--wide:238px;--narrow:268px}
+.viz-figure iframe[src$="/bench-domain.html"]{--wide:260px;--narrow:324px}
+@container (width < 310px){.viz-figure iframe[src$="/bench-domain.html"]{--narrow:360px}}
+.viz-figure iframe[src$="/bench-random.html"]{--wide:140px;--narrow:154px}
+.viz-figure iframe[src$="/bench-shapes.html"]{--wide:157px;--narrow:225px}
+.viz-figure iframe[src$="/bench-runs.html"]{--wide:166px;--narrow:240px}
+.viz-figure iframe[src$="/bench-latency.html"]{--wide:261px;--narrow:313px}
+.viz-figure iframe[src$="/bench-itl-tpot.html"]{--wide:159px;--narrow:213px}
+.viz-figure iframe:is([src$="/bench-interactivity.html"],[src$="/bench-tpot.html"],[src$="/bench-sweep.html"]){--wide:419px;--narrow:349px}
 /* A post that opens with a figure carrying its title: the h1 stays for screen readers and search, but is not drawn twice */
-.post:has(iframe[src*="bench-cover"]) .post-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.post:has(iframe[src*="bench-cover"]) .post-header{display:flex;align-items:center;gap:10px;margin-bottom:20px}
-.post:has(iframe[src*="bench-cover"]) .post-header :is(.post-topic,.publication-status){margin:0}
-.post-content .viz-figure:has(iframe[src*="bench-cover"]){margin-top:0}
-.viz-figure iframe[src*="bench-cover"]{height:auto;aspect-ratio:1200/630}
+.post:has(.bench-cover) .post-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.post:has(.bench-cover) .post-header{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.post:has(.bench-cover) .post-header :is(.post-topic,.publication-status){margin:0}
+.post-content .viz-figure:has(.bench-cover){margin-top:0}
 
 /* ---------- Code blocks. Rules: design/code-blocks.md, markup: code-blocks.mjs, behavior: theme/code.js ---------- */
 .post-content .code-window{margin-bottom:1.2em;border:1px solid #dfe4ea;border-radius:var(--radius);background:#fff;overflow:hidden}

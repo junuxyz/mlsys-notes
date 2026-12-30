@@ -41,7 +41,7 @@ export function mount(box) {
   let last = 0;
   new ResizeObserver(() => {
     const height = Math.ceil(document.body.getBoundingClientRect().height) + 2;
-    if (Math.abs(height - last) > 1) parent.postMessage({ type: 'viz-height', height: last = height }, '*');
+    if (height > 2 && Math.abs(height - last) > 1) parent.postMessage({ type: 'viz-height', height: last = height }, '*');
   }).observe(document.body);
 }
 /** call fn(width) now and whenever the width of el changes */

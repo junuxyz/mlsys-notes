@@ -101,7 +101,8 @@ async function refresh(files) {
       return page;
     }
   }
-  if (files.some(file => file.endsWith('.md') || file === 'blog/posts.json' || file.startsWith('blog/flags/'))) {
+  const inlineAssets = ['blog/figures/bench-cover.html', 'blog/figures/kit/folio.css'];
+  if (files.some(file => inlineAssets.includes(file) || file.endsWith('.md') || file === 'blog/posts.json' || file.startsWith('blog/flags/'))) {
     site = await createSite({ dev: true });
   }
   cache.clear();

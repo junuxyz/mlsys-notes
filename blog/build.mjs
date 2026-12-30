@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir, rm, cp, stat, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
 import markedKatex from 'marked-katex-extension';
@@ -25,16 +25,35 @@ const analyticsScript = goatCounterSite
   ? `<script data-goatcounter="https://${goatCounterSite}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`
   : '';
 const script = name => `<script src="theme/${name}.js"></script>`;
-function shell(title, description, body, active = '', extra = '', thumbnail = '') {
+// Read only the PNG signature and IHDR dimensions, even for large screenshots.
+function pngDimensions(file) {
+  const header = Buffer.alloc(24);
+  const fd = openSync(file, 'r');
+  try {
+    if (readSync(fd, header) !== 24 || header.toString('ascii', 1, 4) !== 'PNG') return '';
+    return ` width="${header.readUInt32BE(16)}" height="${header.readUInt32BE(20)}"`;
+  } finally {
+    closeSync(fd);
+  }
+}
+
+function shell(title, description, body, active = '', extra = '', thumbnail = '', styles = '') {
   const imageTags = thumbnail
     ? `<meta property="og:image" content="${escape(thumbnail)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(thumbnail)}">`
     : '';
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/png" sizes="64x64" href="theme/favicon.png"><title>${escape(title === site.title ? site.title : `${title} | ${site.title}`)}</title><meta name="description" content="${escape(description)}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:type" content="${active === 'article' ? 'article' : 'website'}">${imageTags}<link rel="preload" href="theme/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="theme/katex/katex.min.css"><link rel="stylesheet" href="theme/style.css">${analyticsScript}</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/png" sizes="64x64" href="theme/favicon.png"><title>${escape(title === site.title ? site.title : `${title} | ${site.title}`)}</title><meta name="description" content="${escape(description)}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:type" content="${active === 'article' ? 'article' : 'website'}">${imageTags}<link rel="preload" href="theme/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>${/\p{Script=Hangul}/u.test(body + extra) ? '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">' : ''}${body.includes('class="katex') ? '<link rel="stylesheet" href="theme/katex/katex.min.css">' : ''}<link rel="stylesheet" href="theme/style.css">${styles}${analyticsScript}</head>
 <body><a class="skip" href="#main">Skip to content</a><header class="site-header" role="banner"><div class="wrapper"><a class="site-title" rel="author" href="index.html">${escape(site.title)}</a><a class="site-github" href="${escape(site.repositoryUrl)}" aria-label="View ${escape(site.title)} on GitHub" title="View on GitHub"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg></a></div></header><main id="main" class="page-content" aria-label="Content"><div class="wrapper">${body}</div></main>${extra}</body></html>`;
 }
 
 export async function createSite({ dev = false } = {}) {
+  // Embed the cover in the first response. Keep the standalone preview and its palette as the source.
+  const cover = await readFile(path.join(root, 'figures/bench-cover.html'), 'utf8');
+  const folio = await readFile(path.join(root, 'figures/kit/folio.css'), 'utf8');
+  const palette = folio.match(/--d[0-7]:[^;]+;/g).join('');
+  const coverStyle = cover.match(/<style data-cover>([\s\S]*?)<\/style>/)[1];
+  const coverBody = cover.match(/<body>([\s\S]*?)<\/body>/)[1];
+  const coverCSS = `<style>.bench-cover{${palette}}${coverStyle}</style>`;
   const configuredPosts = JSON.parse(await readFile(path.join(root, 'posts.json'), 'utf8'));
   const readme = await readFile(path.join(repo, 'README.md'), 'utf8');
   const readmeBody = readme.replace(/^# [^\n]+\n+/, '');
@@ -121,8 +140,11 @@ export async function createSite({ dev = false } = {}) {
       figureCopies.set(name, post.figures[name]);
       return `figures/${name}.html`;
     };
-    return html.replace(/<!--\s*figure:\s*([\w-]+)[^>]*-->/g, (_, name) =>
-      `<figure class="viz-figure"><iframe class="viz-auto" scrolling="no" src="${src(name)}" title="${escape(name)} diagram" loading="lazy"></iframe></figure>`);
+    return html.replace(/<!--\s*figure:\s*([\w-]+)[^>]*-->/g, (_, name) => {
+      const url = src(name);
+      if (name === 'bench-cover') return `<figure class="viz-figure">${coverBody}</figure>`;
+      return `<figure class="viz-figure"><iframe class="viz-auto" scrolling="no" src="${url}" title="${escape(name)} diagram" loading="lazy"></iframe></figure>`;
+    });
   }
   function renderPost(post) {
     let markdown = markdownBySource.get(post.source);
@@ -190,7 +212,6 @@ export async function createSite({ dev = false } = {}) {
       if (!width && !caption) return all;
       return `<figure class="shot"${width ? ` style="--shot:${width}px"` : ''}>${img.replace(/(\balt="[^"]*)\|\d+"/, '$1"')}${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
     });
-    html = figureMarkup(html, post);
     // "Source: ..." paragraphs move into the title bar of the code block they cite.
     // A Source line right before a code block belongs to it (vLLM notes); otherwise one right after it (DFlash note).
     const srcSpan = src => `<span class="code-source">${src.trim().replace(/\.$/, '')}</span>`;
@@ -203,7 +224,12 @@ export async function createSite({ dev = false } = {}) {
       const src = tag.match(/\bsrc="([^"]+)"/)?.[1];
       if (!src?.startsWith('assets/')) return tag;
       const asset = decodeURI(src.slice('assets/'.length));
-      if (existsSync(path.join(repo, asset))) return tag;
+      const file = path.join(repo, asset);
+      if (existsSync(file)) {
+        if (!/\.png$/i.test(asset) || /\s(?:width|height|style)=/.test(tag)) return tag;
+        const lazy = post.figures?.['bench-cover'] && !tag.includes('loading=') ? ' loading="lazy"' : '';
+        return tag.replace('<img', `<img${pngDimensions(file)}${lazy}`);
+      }
       missing.add(asset);
       const alt = tag.match(/\balt="([^"]*)"/)?.[1] || escape(path.basename(asset));
       return `<span class="missing-image">${alt} <small>(image missing from source)</small></span>`;
@@ -222,6 +248,7 @@ export async function createSite({ dev = false } = {}) {
     const toc = tocItems.length ? `<h2 id="table-of-contents">Table of contents</h2><ul class="post-toc">${tocItems.join('')}</ul>` : '';
     const firstHeading = html.search(/<h[1-6] /);
     html = firstHeading >= 0 ? html.slice(0, firstHeading) + toc + html.slice(firstHeading) : html;
+    html = figureMarkup(html, post);
     const previous = listed[(at + listed.length - 1) % listed.length];
     let thumbnail = '';
     if (post.thumbnail && existsSync(path.join(repo, post.thumbnail))) {
@@ -229,7 +256,8 @@ export async function createSite({ dev = false } = {}) {
       thumbnail = new URL(`assets/${post.thumbnail.split('/').map(encodeURIComponent).join('/')}`, site.baseUrl).href;
     } else if (post.thumbnail) console.warn(`${post.source}: no file for the thumbnail ${post.thumbnail}`);
     const body = `<article class="post h-entry"><header class="post-header">${post.topic ? `<span class="post-topic">${escape(post.topic)}</span>` : ''}<h1 class="post-title p-name">${escape(post.title)}</h1>${post.unpublished && !post.guide ? '<span class="publication-status">Unpublished</span>' : ''}</header><div class="post-content e-content">${html}</div><div class="post_navi"><a class="post_navi-item nav_prev" href="${previous.slug}.html"><div class="post_navi-label">Previous post</div><div>${escape(previous.title)}</div></a><a class="post_navi-item nav_next" href="${next.slug}.html"><div class="post_navi-label">Next post</div><div>${escape(next.title)}</div></a></div></article>`;
-    return shell(post.title, post.title, body, 'article', flagNotes(flags, seenFlags, text => marked.parseInline(text)) + (html.includes('viz-auto') ? script('figure') : '') + (/code-window|code-flag/.test(html) ? script('code') : '') + (html.includes('class="tl"') ? script('timeline') : ''), thumbnail);
+    return shell(post.title, post.title, body, 'article', flagNotes(flags, seenFlags, text => marked.parseInline(text)) + (html.includes('viz-auto') ? script('figure') : '') + (/code-window|code-flag/.test(html) ? script('code') : '') + (html.includes('class="tl"') ? script('timeline') : ''), thumbnail,
+      html.includes('class="bench-cover"') ? coverCSS : '');
   }
   const pages = new Map(posts.map(post => [`${post.slug}.html`, () => renderPost(post)]));
   // Home page: one row per post with a pastel topic chip. A topic keeps its colour because the colour comes from its name.

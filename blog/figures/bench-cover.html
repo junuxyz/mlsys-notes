@@ -11,31 +11,35 @@
 <link rel="stylesheet" href="kit/folio.css">
 <style>
   html,body{margin:0;background:transparent;overflow:hidden}
-  .cover{position:relative;width:100%;aspect-ratio:1200/630;container-type:inline-size;overflow:hidden}
-  .cover canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+</style>
+<style data-cover>
+  .bench-cover{position:relative;width:100%;aspect-ratio:1200/630;container-type:inline-size;overflow:hidden}
+  .bench-cover canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   /* the post's own h1: Figtree 650, -.95px at 38px, line height 1.12 */
-  .cover p{position:absolute;left:0;right:0;top:3.35cqw;margin:0;text-align:center;font:650 7.333cqw/1.12 Figtree,sans-serif;letter-spacing:-.025em;color:var(--ink)}
+  .bench-cover span{position:absolute;left:0;right:0;top:3.35cqw;margin:0;text-align:center;font:650 7.333cqw/1.12 Figtree,sans-serif;letter-spacing:-.025em;color:var(--ink)}
 </style>
 </head>
 <body>
-<div class="cover"><canvas aria-hidden="true"></canvas><p aria-hidden="true">A Friendly Guide to<br>Benchmarking LLM<br>Inference on TPUs</p></div>
-<script type="module">
+<div class="bench-cover"><canvas aria-hidden="true"></canvas><span aria-hidden="true">A Friendly Guide to<br>Benchmarking LLM<br>Inference on TPUs</span></div>
+<script>
+(() => {
 const W0 = 1200, H0 = 630, P = 2.15, R = .85, LANES = 15, TH = 38, GAP = 9, TOP = 386, Z = H0 + 58, H = Z - TOP, W = W0 - 34;
 const FLOW = 30, PUSH = 18;                       // px per second on the outer curve, seconds for one curve to take the next one's place
-const box = document.querySelector('.cover'), cv = box.querySelector('canvas'), g = cv.getContext('2d');
+const box = document.querySelector('.bench-cover'), cv = box.querySelector('canvas'), g = cv.getContext('2d');
 
 // ---- color: the eight device hues, mixed in OKLab. A color belongs to a place on the curve, so tokens change hue as they travel
 const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, gam = v => Math.round(255 * Math.min(1, Math.max(0, v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055)));
 const toLab = ([r, b, c]) => { r = lin(r); b = lin(b); c = lin(c); const l = Math.cbrt(.4122214708 * r + .5363325363 * b + .0514459929 * c), m = Math.cbrt(.2119034982 * r + .6806995451 * b + .1073969566 * c), n = Math.cbrt(.0883024619 * r + .2817188376 * b + .6299787005 * c); return [.2104542553 * l + .793617785 * m - .0040720468 * n, 1.9779984951 * l - 2.428592205 * m + .4505937099 * n, .0259040371 * l + .7827717662 * m - .808675766 * n]; };
 const toRGB = ([L, a, b]) => { const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, n = (L - .0894841775 * a - 1.291485548 * b) ** 3; return `rgb(${gam(4.0767416621 * l - 3.3077115913 * m + .2309699292 * n)} ${gam(-1.2684380046 * l + 2.6097574011 * m - .3413193965 * n)} ${gam(-.0041960863 * l - .7034186147 * m + 1.7076147010 * n)})`; };
-const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), root = getComputedStyle(document.documentElement);
+const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), root = getComputedStyle(box);
 const HUES = [...Array(8).keys()].map(i => { probe.fillStyle = root.getPropertyValue(`--d${i}`).trim(); probe.fillRect(0, 0, 1, 1); return toLab(probe.getImageData(0, 0, 1, 1).data); });
 const hue = t => { const f = Math.min(.9999, Math.max(0, t)) * 7, i = Math.floor(f); return HUES[i].map((v, c) => v + (HUES[i + 1][c] - v) * (f - i)); };
 
 // ---- the frontier, resampled to one point per pixel of its length, with straight run-ins at both ends
 const RUN = 260, X = [], Y = [], C = [];
 {
-  const raw = [...Array(8001).keys()].map(i => { const a = i / 8000 * Math.PI / 2; return [W * Math.sin(a) ** (2 / P), Z - H * Math.cos(a) ** (2 / P)]; });
+  const segments = 1024;
+  const raw = Array.from({ length: segments + 1 }, (_, i) => { const a = i / segments * Math.PI / 2; return [W * Math.sin(a) ** (2 / P), Z - H * Math.cos(a) ** (2 / P)]; });
   for (let i = RUN; i > 0; i--) { X.push(-i); Y.push(TOP); }
   let d = 0; X.push(raw[0][0]); Y.push(raw[0][1]);
   for (let i = 1; i < raw.length; i++) { let [x, y] = raw[i - 1]; const [p, q] = raw[i]; let l = Math.hypot(p - x, q - y); while (d + l >= 1) { const f = (1 - d) / l; x += (p - x) * f; y += (q - y) * f; X.push(x); Y.push(y); l = Math.hypot(p - x, q - y); d = 0; } d += l; }
@@ -87,15 +91,22 @@ const sync = () => { const go = seen && !held && !still.matches; if (go && !raf)
 new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; sync(); }).observe(box);
 still.addEventListener('change', sync);
 box.addEventListener('click', () => { if (!getSelection().toString()) { held = !held; sync(); } });
-new ResizeObserver(() => {
+function resize() {
   const w = box.clientWidth, d = Math.min(2, devicePixelRatio || 1), h = Math.round(w * H0 / W0); if (!w) return;
-  cv.width = Math.round(w * d); cv.height = Math.round(h * d); draw(t); parent.postMessage({ type: 'viz-height', height: h }, '*');
-}).observe(box);
+  const width = Math.round(w * d), height = Math.round(h * d);
+  if (cv.width === width && cv.height === height) return;
+  cv.width = width;
+  cv.height = height;
+  draw(t);
+}
+resize();
+new ResizeObserver(resize).observe(box);
 // the browser may throw the canvas away (a graphics reset, a long time in the background), so paint it again when it comes back
 cv.addEventListener('contextrestored', () => draw(t));
-addEventListener('pageshow', () => draw(t)); addEventListener('pagehide', keep);
+addEventListener('pageshow', e => { if (e.persisted) draw(t); }); addEventListener('pagehide', keep);
 document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); else draw(t); });
 sync();
+})();
 </script>
 </body>
 </html>

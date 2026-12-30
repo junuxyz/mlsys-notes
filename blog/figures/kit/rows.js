@@ -103,13 +103,17 @@ export function rows({ aria, lab = 130, draw }) {
   // names are measured, so draw again once the real font is in
   document.fonts.ready.then(render);
 
-  // the first time it is seen, the figure opens from left to right in under a second
+  // On a reload, show the finished drawing immediately at the restored scroll position.
+  if (parent !== window) {
+    try { entered ||= parent.performance.getEntriesByType('navigation')[0]?.type === 'reload'; }
+    catch { /* Cross-origin embed. */ }
+  }
   function open() {
     entered = true; svg.style.opacity = '';
     for (const m of svg.querySelectorAll('rect,circle,path,text,line')) {
       if (m.matches('[opacity="0"]')) continue;
       const x = +(m.getAttribute('x') ?? m.getAttribute('cx') ?? 0), w = +(m.getAttribute('width') || 0);
-      const opt = { duration: 520, delay: Math.max(0, x / W) * 380, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' };
+      const opt = { duration: 300, delay: Math.max(0, x / W) * 150, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' };
       if (m.tagName !== 'rect' || m.matches('.box')) { m.animate([{ opacity: 0 }, { opacity: m.getAttribute('opacity') ?? 1 }], opt); continue; }
       const from = w > 24 ? ['scaleX(0)', '0 50%'] : ['scaleY(0)', '50% 50%'];
       m.style.transformBox = 'fill-box'; m.style.transformOrigin = from[1];
