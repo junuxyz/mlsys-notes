@@ -132,7 +132,7 @@ body:has(.post.h-entry){--measure:780px}
 .post-content .shot{margin:32px auto 36px}
 .post-content .shot img{border-radius:12px;box-shadow:0 0 0 1px rgba(20,20,45,.08)}
 .shot figcaption{margin-top:9px;font-size:13px;line-height:1.5;text-align:center;text-wrap:balance;color:var(--muted)}
-.post-content .shot figcaption a{color:inherit;text-decoration:none}
+.post-content .shot figcaption a{color:#0969da;text-decoration:none}
 .post-content .shot figcaption a:hover{text-decoration:underline}
 /* captions written as <p align="center"><img><br><sub> */
 .post-content p[align="center"]>br{display:none}
