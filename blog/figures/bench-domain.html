@@ -35,9 +35,9 @@ rows({
       return y + h;
     };
     let y = narrow ? 18 : 0;
-    p.name(narrow ? y - 7 : y + 13, 'GSM8K', 'a math question');
+    p.name(narrow ? y - 11 : y + 10.5, 'GSM8K');
     y = flow(MATH[1], flow(MATH[0], y, false) + 6, false) + (narrow ? 38 : 28);
-    p.name(narrow ? y - 7 : y + 13, 'HumanEval', 'a function to finish');
+    p.name(narrow ? y - 11 : y + 10.5, 'HumanEval');
     y = flow(CODE[0], y, true) + 6;
     for (const l of CODE[1]) y = flow(l, y, true, narrow ? 20 : 30) + lh - bh;
     return y - (lh - bh) + 2;
