@@ -62,7 +62,7 @@ body:has(.post.h-entry){--measure:780px}
 /* ---------- Post header, contents and footer ---------- */
 .post-header{margin-bottom:48px}
 .post-topic{display:inline-block;margin-bottom:12px;font-size:14px;color:var(--muted)}
-.post-title{margin-bottom:0;font-size:clamp(30px,4.6vw,38px);font-weight:650;line-height:1.12;letter-spacing:-.025em;text-wrap:pretty}
+.post-title{margin-bottom:0;font-size:clamp(33px,5vw,44px);font-weight:650;line-height:1.12;letter-spacing:-.025em;text-wrap:pretty}
 .publication-status{display:inline-block;margin-top:14px;padding:1px 8px;border-radius:999px;background:var(--faint);color:var(--muted);font-size:12px;line-height:1.5;vertical-align:middle}
 .post-content #table-of-contents{margin:0 0 8px;font-size:16px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
 .post-content .post-toc{display:flow-root;margin:0 -10px 48px;list-style:none;font-size:16px;line-height:1.5}
@@ -80,11 +80,11 @@ body:has(.post.h-entry){--measure:780px}
 .e-content{font-size:20px}
 .post-content :is(p,ul,ol){margin-bottom:1.15em}
 .post-content li{margin-bottom:.3em}
-.post-content :is(strong,b){font-weight:650}
-.post-content h1{margin:2em 0 .6em;font-size:32px;font-weight:620;line-height:1.2;letter-spacing:-.02em}
-.post-content h2{margin:2em 0 .6em;font-size:28px;font-weight:620;line-height:1.25;letter-spacing:-.015em}
-.post-content h3{margin:2.1em 0 .5em;font-size:22px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
-.post-content h4{margin:1.6em 0 .4em;font-size:18px;font-weight:600}
+.post-content :is(strong,b){font-weight:600}
+.post-content h1{margin:1.8em 0 .5em;font-size:clamp(31px,4.6vw,40px);font-weight:650;line-height:1.15;letter-spacing:-.025em}
+.post-content h2{margin:2em 0 .55em;font-size:clamp(28px,4vw,34px);font-weight:650;line-height:1.2;letter-spacing:-.022em}
+.post-content h3{margin:1.9em 0 .5em;font-size:clamp(24px,3vw,27px);font-weight:650;line-height:1.25;letter-spacing:-.018em}
+.post-content h4{margin:1.7em 0 .45em;font-size:clamp(21px,2.5vw,22px);font-weight:650;line-height:1.35;letter-spacing:-.012em}
 /* a heading right after another heading, or right after the contents, needs no extra air */
 .post-content :is(h1,h2,h3,h4)+:is(h2,h3,h4){margin-top:.5em}
 .post-content .post-toc+:is(h2,h3,h4){margin-top:0}
